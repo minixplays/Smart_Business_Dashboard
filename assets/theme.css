@@ -493,13 +493,15 @@ body.dark-mode .notification-time {
     color: #71717a !important;
 }
 
-/* SVG Icon Overrides */
-html.dark-mode [fill="none"],
-body.dark-mode [fill="none"] {
+/* SVG Icon Overrides — preserves intentional accent colors while lightening neutral icons */
+html.dark-mode svg:not([class*="text-amber"]):not([class*="text-emerald"]):not([class*="text-rose"]):not([class*="text-red"]):not([class*="text-green"]):not([class*="text-blue"]):not([class*="text-indigo"]):not([class*="text-cyan"]):not([class*="text-yellow"]):not([class*="text-[#f4c74a]"]):not([class*="text-[#059669]"]):not([class*="text-[#2563eb]"]):not([class*="text-[#dc2626]"])[fill="none"],
+body.dark-mode svg:not([class*="text-amber"]):not([class*="text-emerald"]):not([class*="text-rose"]):not([class*="text-red"]):not([class*="text-green"]):not([class*="text-blue"]):not([class*="text-indigo"]):not([class*="text-cyan"]):not([class*="text-yellow"]):not([class*="text-[#f4c74a]"]):not([class*="text-[#059669]"]):not([class*="text-[#2563eb]"]):not([class*="text-[#dc2626]"])[fill="none"] {
     stroke: #f1f5f9 !important;
 }
 
 /* Table Overrides for Sub-pages */
+html.dark-mode table thead,
+body.dark-mode table thead,
 html.dark-mode table thead tr,
 body.dark-mode table thead tr {
     background: #09090b !important;

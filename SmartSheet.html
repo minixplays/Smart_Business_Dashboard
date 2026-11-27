@@ -140,6 +140,16 @@
             border-color: rgba(255, 255, 255, 0.12);
             color: #f4f4f5;
         }
+        body.dark-mode thead,
+        html.dark-mode thead {
+            background-color: #161922 !important;
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode thead th,
+        html.dark-mode thead th {
+            background-color: #161922 !important;
+            color: #94a3b8 !important;
+        }
 
         .glass-shell {
             background: rgba(255, 255, 255, 0.72);
@@ -1903,6 +1913,7 @@
             ['pivot', 'analytics', 'audit'].forEach(key => {
                 const viewEl = document.getElementById(`view-${key}`);
                 const btnEl = document.getElementById(`tabBtn-${key}`);
+                if (!viewEl || !btnEl) return;
                 if (key === tabKey) {
                     viewEl.classList.remove('hidden');
                     btnEl.classList.add('active');
