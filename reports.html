@@ -553,7 +553,7 @@
                                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z">
                                 </path>
                             </svg>
-                            <h3 id="reports-pending-kpi" class="text-4xl font-light text-[#242424] tracking-tight">6
+                            <h3 id="reports-pending-kpi" class="text-4xl font-light text-[#242424] tracking-tight">9
                             </h3>
                         </div>
                         <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Pending</span>
@@ -575,7 +575,7 @@
             <!-- Upload Grid -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                <!-- Tailoring Data -->
+                <!-- Tailoring Tracker Data -->
                 <div class="upload-card rounded-[2rem] p-6 flex flex-col gap-4">
                     <div class="flex items-start justify-between w-full">
                         <div class="flex items-center gap-3">
@@ -587,8 +587,8 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="font-bold text-[#242424]">Tailoring Data</h3>
-                            <p class="text-xs text-neutral-500 font-medium">For Tailoring Tracker & Calendar</p>
+                            <h3 class="font-bold text-[#242424]">Tailoring Tracker</h3>
+                            <p class="text-xs text-neutral-500 font-medium">For Tailoring Tracker only</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-shrink-0">
@@ -596,9 +596,9 @@
                             <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Uploaded</p>
                             <p class="text-[11px] text-neutral-500 font-semibold timestamp-text"></p>
                         </div>
-                        <button type="button" onclick="clearSingleReport(event, 'raw_csv_tailoring', 'dz-tailoring', 'Tailoring Data')"
+                        <button type="button" onclick="clearSingleReport(event, 'raw_csv_tailoring', 'dz-tailoring', 'Tailoring Tracker Data')"
                             class="purge-btn w-8 h-8 rounded-xl bg-neutral-100/80 hover:bg-rose-50 text-neutral-400 hover:text-rose-600 border border-neutral-200/70 hover:border-rose-200 transition-all flex items-center justify-center cursor-pointer flex-shrink-0 shadow-xs"
-                            title="Clear Tailoring Data">
+                            title="Clear Tailoring Tracker Data">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                             </svg>
@@ -616,6 +616,51 @@
                             </svg>
                         </div>
                         <p class="text-sm font-bold text-neutral-700 status-text">Drop Tailoring CSV</p>
+                        <p class="text-xs text-neutral-400 font-medium">or click to browse</p>
+                    </div>
+                </div>
+
+                <!-- Calendar Data -->
+                <div class="upload-card rounded-[2rem] p-6 flex flex-col gap-4">
+                    <div class="flex items-start justify-between w-full">
+                        <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                                </path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-[#242424]">Calendar Data</h3>
+                            <p class="text-xs text-neutral-500 font-medium">For Calendar &amp; Follow-ups only</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <div class="text-right hidden timestamp-container">
+                            <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Uploaded</p>
+                            <p class="text-[11px] text-neutral-500 font-semibold timestamp-text"></p>
+                        </div>
+                        <button type="button" onclick="clearSingleReport(event, 'raw_csv_calendar', 'dz-calendar', 'Calendar Data')"
+                            class="purge-btn w-8 h-8 rounded-xl bg-neutral-100/80 hover:bg-rose-50 text-neutral-400 hover:text-rose-600 border border-neutral-200/70 hover:border-rose-200 transition-all flex items-center justify-center cursor-pointer flex-shrink-0 shadow-xs"
+                            title="Clear Calendar Data">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="upload-zone rounded-2xl p-6 text-center cursor-pointer flex-grow flex flex-col justify-center items-center gap-3 relative"
+                        id="dz-calendar" data-key="raw_csv_calendar">
+                        <input type="file" id="fi-calendar" accept=".csv" class="hidden">
+                        <div
+                            class="status-icon w-10 h-10 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-bold text-neutral-700 status-text">Drop Calendar CSV</p>
                         <p class="text-xs text-neutral-400 font-medium">or click to browse</p>
                     </div>
                 </div>
@@ -1101,6 +1146,7 @@
         function updateReportsKPI() {
             const reportKeys = [
                 'raw_csv_tailoring',
+                'raw_csv_calendar',
                 'raw_csv_gcMaker',
                 'raw_csv_unconfirmedStock',
                 'raw_csv_poMaker',
@@ -1135,10 +1181,12 @@
                     localStorage.setItem(key, text);
                     localStorage.setItem(key + '_timestamp', new Date().toISOString());
 
-                    // Specific logic for tailoring tracker backward compatibility
+                    // Specific logic for tailoring tracker & calendar independent caches
                     if (key === 'raw_csv_tailoring') {
                         // We also clear the processed one so it re-processes on next open
                         localStorage.removeItem('tailoring_orders');
+                    } else if (key === 'raw_csv_calendar') {
+                        localStorage.removeItem('calendar_orders');
                     }
 
                     showToast(`Successfully saved ${file.name}`, 'success');
@@ -1197,6 +1245,7 @@
             const id = zone.id;
             if (text) {
                 if (id === 'dz-tailoring') text.textContent = "Drop Tailoring CSV";
+                else if (id === 'dz-calendar') text.textContent = "Drop Calendar CSV";
                 else if (id === 'dz-gcMaker') text.textContent = "Drop Stock CSV";
                 else if (id === 'dz-unconfirmedStock') text.textContent = "Drop Unconfirmed CSV";
                 else if (id === 'dz-poMaker') text.textContent = "Drop PO CSV";
@@ -1239,6 +1288,8 @@
 
                 if (key === 'raw_csv_tailoring') {
                     localStorage.removeItem('tailoring_orders');
+                } else if (key === 'raw_csv_calendar') {
+                    localStorage.removeItem('calendar_orders');
                 }
 
                 resetSingleZone(zoneId);
@@ -1252,6 +1303,8 @@
                 const keysToClear = [
                     'raw_csv_tailoring',
                     'tailoring_orders', // Processed version
+                    'raw_csv_calendar',
+                    'calendar_orders', // Processed version
                     'raw_csv_gcMaker',
                     'raw_csv_unconfirmedStock',
                     'raw_csv_poMaker',
