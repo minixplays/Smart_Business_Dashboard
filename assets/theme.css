@@ -499,6 +499,28 @@ body.dark-mode svg:not([class*="text-amber"]):not([class*="text-emerald"]):not([
     stroke: #f1f5f9 !important;
 }
 
+/* Table Light Theme Consistency (Enforces light theme tables when dark mode is not active) */
+html:not(.dark-mode) table thead:not(.trad-sheet-table thead),
+body:not(.dark-mode) table thead:not(.trad-sheet-table thead),
+html:not(.dark-mode) table thead tr:not(.trad-sheet-table thead tr),
+body:not(.dark-mode) table thead tr:not(.trad-sheet-table thead tr) {
+    background: #f8fafc;
+    color: #475569;
+    border-color: #e2e8f0;
+}
+
+html:not(.dark-mode) table tbody tr:not(.trad-sheet-table tbody tr),
+body:not(.dark-mode) table tbody tr:not(.trad-sheet-table tbody tr) {
+    background: #ffffff;
+    border-color: #f1f5f9;
+    color: #1e293b;
+}
+
+html:not(.dark-mode) table tbody tr:not(.trad-sheet-table tbody tr):hover,
+body:not(.dark-mode) table tbody tr:not(.trad-sheet-table tbody tr):hover {
+    background: #f8fafc;
+}
+
 /* Table Overrides for Sub-pages */
 html.dark-mode table thead,
 body.dark-mode table thead,

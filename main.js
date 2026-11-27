@@ -120,6 +120,15 @@ async function createMainWindow() {
     console.log(`[Renderer] ${message} (${sourceId ? path.basename(sourceId) : 'inline'}:${line})`);
   });
 
+  // Diagnostic log for load errors to prevent silent blank black screens
+  mainWindow.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL) => {
+    console.error(`[Load Error] Failed to load ${validatedURL}: ${errorDescription} (code: ${errorCode})`);
+  });
+
+  mainWindow.webContents.on('render-process-gone', (event, details) => {
+    console.error(`[Process Crash] Renderer gone: ${details.reason} (exitCode: ${details.exitCode})`);
+  });
+
   // Show gracefully when ready
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();

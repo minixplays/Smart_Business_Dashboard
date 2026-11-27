@@ -1639,7 +1639,9 @@
             background-color: #f8fafc !important;
         }
         html:not(.dark-mode) #iamPanel h1,
-        body:not(.dark-mode) #iamPanel h1 {
+        body:not(.dark-mode) #iamPanel h1,
+        html:not(.dark-mode) #iamPanel h1 *,
+        body:not(.dark-mode) #iamPanel h1 * {
             color: #0f172a !important;
         }
         html:not(.dark-mode) #iamPanel .iam-config-card,
@@ -3908,89 +3910,104 @@
             if (textEl) textEl.textContent = `${percentage}%`;
         }
 
-        // Initialize dynamic elements on load
+        // Initialize dynamic elements on load with defensive execution
         function initDashboard() {
             if (window._dashboardInitialized) return;
             window._dashboardInitialized = true;
 
-            if (typeof loadTheme === 'function') loadTheme();
-            updateGreeting();
-            updateClock();
-            setInterval(updateClock, 60000);
-            renderStoreRoutine();
-            renderBarcodeRoutine();
-            loadTasks();
-            updateReportsProgress();
-            resetInactivityTimer();
-            applyPinState(); // Restore pinned state for all app cards
-            renderDashboardApps(); // Inject pinned tool cards into dashboard
-            applyToolsPinState(); // Sync tools panel pin buttons
+            try { if (typeof loadTheme === 'function') loadTheme(); } catch (e) { console.warn(e); }
+            try { updateGreeting(); } catch (e) { console.warn(e); }
+            try { updateClock(); setInterval(updateClock, 60000); } catch (e) { console.warn(e); }
+            try { renderStoreRoutine(); } catch (e) { console.warn(e); }
+            try { renderBarcodeRoutine(); } catch (e) { console.warn(e); }
+            try { loadTasks(); } catch (e) { console.warn(e); }
+            try { updateReportsProgress(); } catch (e) { console.warn(e); }
+            try { resetInactivityTimer(); } catch (e) { console.warn(e); }
+            try { applyPinState(); } catch (e) { console.warn(e); }
+            try { renderDashboardApps(); } catch (e) { console.warn(e); }
+            try { applyToolsPinState(); } catch (e) { console.warn(e); }
 
             // Animate KPI counters on load based on uploaded reports
-            requestAnimationFrame(() => {
-                const reportKeys = [
-                    'raw_csv_tailoring',
-                    'raw_csv_calendar',
-                    'raw_csv_gcMaker',
-                    'raw_csv_unconfirmedStock',
-                    'raw_csv_poMaker',
-                    'raw_csv_pendingPO',
-                    'raw_csv_knockoffMaker',
-                    'raw_csv_sizeStocks',
-                    'raw_csv_allocation',
-                    'raw_csv_smartSheet'
-                ];
-                let completed = 0;
-                reportKeys.forEach(key => {
-                    if (localStorage.getItem(key)) completed++;
-                });
-                const total = reportKeys.length;
-                const pending = total - completed;
+            try {
+                requestAnimationFrame(() => {
+                    const reportKeys = [
+                        'raw_csv_tailoring',
+                        'raw_csv_calendar',
+                        'raw_csv_gcMaker',
+                        'raw_csv_unconfirmedStock',
+                        'raw_csv_poMaker',
+                        'raw_csv_pendingPO',
+                        'raw_csv_knockoffMaker',
+                        'raw_csv_sizeStocks',
+                        'raw_csv_allocation',
+                        'raw_csv_smartSheet'
+                    ];
+                    let completed = 0;
+                    reportKeys.forEach(key => {
+                        if (localStorage.getItem(key)) completed++;
+                    });
+                    const total = reportKeys.length;
+                    const pending = total - completed;
 
-                const pendingEl = document.getElementById('kpi-pending');
-                const completedEl = document.getElementById('kpi-completed');
-                if (pendingEl) animateCounter(pendingEl, pending, 1000);
-                if (completedEl) animateCounter(completedEl, completed, 1200);
-            });
+                    const pendingEl = document.getElementById('kpi-pending');
+                    const completedEl = document.getElementById('kpi-completed');
+                    if (pendingEl) animateCounter(pendingEl, pending, 1000);
+                    if (completedEl) animateCounter(completedEl, completed, 1200);
+                });
+            } catch (e) { console.warn(e); }
 
             // Check URL for panel query parameter
-            const urlParams = new URLSearchParams(window.location.search);
-            const panelParam = urlParams.get('panel');
-            if (panelParam) {
-                switchPanel(panelParam);
-            }
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const panelParam = urlParams.get('panel');
+                if (panelParam) {
+                    switchPanel(panelParam);
+                }
+            } catch (e) { console.warn(e); }
 
             // Tools Panel Search Logic
-            const searchInput = document.getElementById('toolSearchInput');
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    const query = e.target.value.toLowerCase().trim();
-                    const tools = document.querySelectorAll('#tools-grid .tc-card');
+            try {
+                const searchInput = document.getElementById('toolSearchInput');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        const query = e.target.value.toLowerCase().trim();
+                        const tools = document.querySelectorAll('#tools-grid .tc-card');
 
-                    tools.forEach(tool => {
-                        const titleEl = tool.querySelector('.tc-title');
-                        const descEl = tool.querySelector('.tc-desc');
-                        const title = titleEl ? titleEl.textContent.toLowerCase() : '';
-                        const desc = descEl ? descEl.textContent.toLowerCase() : '';
+                        tools.forEach(tool => {
+                            const titleEl = tool.querySelector('.tc-title');
+                            const descEl = tool.querySelector('.tc-desc');
+                            const title = titleEl ? titleEl.textContent.toLowerCase() : '';
+                            const desc = descEl ? descEl.textContent.toLowerCase() : '';
 
-                        if (query === '') {
-                            // Reset state
-                            tool.classList.remove('tool-dimmed', 'tool-highlight');
-                        } else if (title.includes(query) || desc.includes(query)) {
-                            // Highlight match
-                            tool.classList.remove('tool-dimmed');
-                            tool.classList.add('tool-highlight');
-                        } else {
-                            // Dim non-match
-                            tool.classList.remove('tool-highlight');
-                            tool.classList.add('tool-dimmed');
-                        }
+                            if (query === '') {
+                                // Reset state
+                                tool.classList.remove('tool-dimmed', 'tool-highlight');
+                            } else if (title.includes(query) || desc.includes(query)) {
+                                // Highlight match
+                                tool.classList.remove('tool-dimmed');
+                                tool.classList.add('tool-highlight');
+                            } else {
+                                // Dim non-match
+                                tool.classList.remove('tool-highlight');
+                                tool.classList.add('tool-dimmed');
+                            }
+                        });
                     });
-                });
-            }
+                }
+            } catch (e) { console.warn(e); }
 
             // Check if initial session loading was already completed; only run animation on first app open
-            checkAndRunLoadingScreen();
+            try {
+                checkAndRunLoadingScreen();
+            } catch (e) {
+                console.warn(e);
+                dismissLoadingScreen();
+            }
+
+            // Unconditional loading screen safety dismissal (prevents permanent blank/black screens)
+            setTimeout(() => {
+                dismissLoadingScreen();
+            }, 5500);
         }
 
         async function checkAndRunLoadingScreen() {
