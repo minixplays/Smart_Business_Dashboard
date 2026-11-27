@@ -1,0 +1,2559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartSheet – PNR Manager</title>
+    <!-- Tailwind CSS & Dashboard Base Theme -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="assets/normalize.css">
+    <link rel="stylesheet" href="assets/theme.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = { darkMode: 'class' };
+        }
+    </script>
+    <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --bg-cream: #fbf8f1;
+            --accent-gold: #f4c74a;
+            --ink-dark: #242424;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f7f5f0 0%, #fcf6e6 50%, #f9eac2 100%);
+            color: #242424;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Sidebar Navigation Styles */
+        .sidebar-nav {
+            background: #13151b;
+            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.65rem 0.875rem;
+            border-radius: 0.875rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            text-align: left;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background: transparent;
+            width: 100%;
+        }
+        .sidebar-nav-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: #ffffff;
+        }
+        .sidebar-nav-item.active {
+            background: rgba(244, 199, 74, 0.12);
+            color: #f4c74a;
+            border: 1px solid rgba(244, 199, 74, 0.35);
+        }
+        .sidebar-nav-item.active svg {
+            color: #f4c74a;
+        }
+        .sidebar-collapsed {
+            width: 72px !important;
+        }
+        .sidebar-collapsed .nav-text,
+        .sidebar-collapsed .logo-text,
+        .sidebar-collapsed .profile-text,
+        .sidebar-collapsed .collapse-icon-expanded {
+            display: none !important;
+        }
+        .sidebar-collapsed .sidebar-nav-item {
+            justify-content: center !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        .sidebar-collapsed .user-profile-row {
+            justify-content: center !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+
+        /* Dark Mode Theme Overrides */
+        body.dark-mode .sidebar-nav {
+            background: #0d0f14;
+        }
+        body.dark-mode header {
+            background: rgba(13, 15, 20, 0.8) !important;
+            border-bottom-color: rgba(255, 255, 255, 0.05) !important;
+        }
+        body.dark-mode, html.dark-mode body, html.dark-mode .theme-bg, body.dark-mode .theme-bg {
+            background: #090a0f !important;
+            color: #f4f4f5 !important;
+        }
+        body.dark-mode .glass-shell {
+            background: rgba(18, 21, 28, 0.85);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.6);
+        }
+        body.dark-mode .bento-card {
+            background: #141722;
+            border-color: rgba(255, 255, 255, 0.08);
+            color: #f4f4f5;
+        }
+        body.dark-mode .bg-white {
+            background-color: #141722 !important;
+        }
+        body.dark-mode .bg-white\/80 {
+            background-color: rgba(20, 23, 34, 0.85) !important;
+        }
+        body.dark-mode .text-\[\#242424\] {
+            color: #f4f4f5 !important;
+        }
+        body.dark-mode .border-neutral-200\/70,
+        body.dark-mode .border-neutral-200 {
+            border-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode .tab-btn.active {
+            background-color: #f4c74a !important;
+            color: #14161d !important;
+        }
+        body.dark-mode .pivot-row:hover {
+            background-color: rgba(255, 255, 255, 0.04) !important;
+        }
+        body.dark-mode .drawer-panel {
+            background: #12141c !important;
+            border-left-color: rgba(255, 255, 255, 0.08) !important;
+        }
+        body.dark-mode input, body.dark-mode select {
+            background-color: #1a1e2b;
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #f4f4f5;
+        }
+
+        .glass-shell {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 30px 70px -20px rgba(36, 36, 36, 0.08);
+        }
+
+        .bento-card {
+            background: #ffffff;
+            border: 1px solid rgba(229, 229, 229, 0.75);
+            box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .bento-card:hover {
+            box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.08);
+        }
+
+        .filter-pill {
+            transition: all 0.18s ease;
+        }
+
+        .filter-pill.active {
+            background-color: #242424;
+            color: #f4c74a;
+            border-color: #242424;
+            box-shadow: 0 6px 14px -4px rgba(36, 36, 36, 0.35);
+        }
+
+        .tab-btn.active {
+            background-color: #242424;
+            color: #ffffff;
+            box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+        }
+
+        .pivot-row {
+            transition: background-color 0.15s ease;
+        }
+
+        .pivot-row:hover {
+            background-color: #fffdf6;
+        }
+
+        /* Custom subtle scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(36, 36, 36, 0.2);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(36, 36, 36, 0.38);
+        }
+
+        /* Slide-over drawer animation */
+        .drawer-panel {
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .drawer-closed {
+            transform: translateX(100%);
+        }
+
+        .drawer-open {
+            transform: translateX(0%);
+        }
+    </style>
+</head>
+
+<body class="flex min-h-screen text-neutral-800 antialiased overflow-x-hidden theme-bg">
+
+    <!-- Drag & Drop Full-Page Overlay -->
+    <div id="dropOverlay"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-[#242424]/60 backdrop-blur-sm p-6">
+        <div
+            class="bg-white rounded-[2.5rem] p-10 max-w-md w-full text-center border-4 border-dashed border-[#f4c74a] shadow-2xl">
+            <div
+                class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#f4c74a]/20 flex items-center justify-center text-[#242424]">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+            </div>
+            <h3 class="text-xl font-extrabold text-[#242424]">Drop Sales Order CSV</h3>
+            <p class="text-xs font-semibold text-neutral-500 mt-1.5">Release to auto-map columns, separate Fabric &amp;
+                Tailoring SOs, and pair same-day orders.</p>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===== LEFT SIDEBAR ===== -->
+    <aside id="sidebar" class="sidebar-nav w-56 flex-shrink-0 h-screen sticky top-0 flex flex-col py-6 px-3 z-40 border-r border-neutral-800/40 select-none">
+        <!-- Logo & Collapse Button -->
+        <div class="sidebar-header flex items-center justify-between px-2 mb-7">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateTo('index')">
+                <div class="w-8 h-8 rounded-full bg-[#f4c74a] flex items-center justify-center text-[#1a1a1a] font-extrabold text-xs shadow-inner flex-shrink-0">
+                    PNR
+                </div>
+                <span class="logo-text font-extrabold text-base tracking-tight text-white">Manager</span>
+            </div>
+            <button onclick="toggleSidebar()" class="collapse-icon-expanded p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition" title="Toggle Sidebar">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Main Navigation Links -->
+        <nav class="flex flex-col gap-1.5 flex-grow">
+            <button class="sidebar-nav-item" onclick="navigateTo('index')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                </svg>
+                <span class="nav-text">Dashboard</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('tools')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l-7-7m7 7l-2.121 2.121m4.242 4.242a3 3 0 11-4.242-4.242m0 0a3 3 0 10-4.242-4.242m8.484 0a3 3 0 10-4.242-4.242m0 0L5 19"/>
+                </svg>
+                <span class="nav-text">Tools</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('smartNotes')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Smart Notes</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('allocation')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                </svg>
+                <span class="nav-text">Allocation</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('reports')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Reports</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('Pending_PO')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Pending POs</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('calendar')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="nav-text">Calendar</span>
+            </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('target')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06zM12 19c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/>
+                </svg>
+                <span class="nav-text">Target</span>
+            </button>
+            <button class="sidebar-nav-item active" onclick="navigateTo('smartSheet')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                <span class="nav-text">SmartSheet</span>
+            </button>
+        </nav>
+
+        <!-- Bottom Items -->
+        <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
+            <button class="sidebar-nav-item" onclick="showToast('Settings panel', 'info')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span class="nav-text">Settings</span>
+            </button>
+            <button id="sidebarNotificationBtn" class="sidebar-nav-item relative" onclick="navigateTo('notifications')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <span class="nav-text">Notifications</span>
+            </button>
+
+            <!-- User Profile Row -->
+            <div class="user-profile-row flex items-center gap-2.5 px-2 py-2 mt-1 pt-3 border-t border-white/10 cursor-pointer">
+                <div class="w-8 h-8 rounded-full bg-[#1b1e24] border border-neutral-700/80 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+                    AU
+                </div>
+                <div class="profile-text flex-grow min-w-0">
+                    <div class="text-xs font-bold text-white truncate leading-tight">Admin User</div>
+                    <div class="text-[10px] text-neutral-400 font-medium">Super Admin</div>
+                </div>
+                <svg class="profile-text w-3.5 h-3.5 text-neutral-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT COLUMN ===== -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-y-auto">
+        <!-- Top bar header -->
+        <header class="flex items-center justify-between px-6 py-4 bg-transparent sticky top-0 z-30 backdrop-blur-md">
+            <!-- Left: Hamburger icon -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="w-9 h-9 rounded-xl bg-white border border-neutral-200/60 shadow-xs flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-50 transition" title="Toggle Sidebar">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Right: Live Clock & Actions -->
+            <div class="flex items-center gap-3">
+                <div class="hidden sm:flex flex-col text-right">
+                    <span id="live-clock" class="text-xs font-bold text-neutral-800 dark:text-white tracking-tight leading-none"></span>
+                    <span id="live-date" class="text-[10px] font-bold text-neutral-400 tracking-wider mt-0.5"></span>
+                </div>
+                <button onclick="toggleTheme()" class="theme-toggle w-9 h-9 rounded-xl bg-white border border-neutral-200/60 shadow-xs flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-50 transition" title="Toggle Theme (Alt+T)">
+                    <span class="sun-icon">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1m-16 0H1m15.364 1.636l.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    </span>
+                    <span class="moon-icon" style="display:none;">
+                        <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 px-3 sm:px-6 lg:px-8 py-2">
+            <!-- Main Container -->
+            <div class="max-w-[1520px] mx-auto">
+                <div class="glass-shell rounded-[2rem] sm:rounded-[2.75rem] p-4 sm:p-6 lg:p-8 space-y-6">
+
+            <!-- ================= TOP HEADER ================= -->
+            <header
+                class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-5 border-b border-neutral-200/70">
+                <div class="flex items-center gap-3.5">
+                    <div
+                        class="w-12 h-12 rounded-2xl bg-[#242424] text-[#f4c74a] flex items-center justify-center shrink-0 shadow-lg shadow-black/15">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                        </svg>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[#242424] dark:text-white">
+                            SmartSheet
+                        </h1>
+                        <span id="datasetSourceBadge"
+                            class="hidden px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200"></span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden">
+                    <button onclick="document.getElementById('csvFileInput').click()"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#242424] hover:bg-black text-white text-xs font-extrabold shadow-md transition active:scale-95">
+                        <svg class="w-4 h-4 text-[#f4c74a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                        </svg>
+                        Upload Sales CSV
+                    </button>
+
+                    <button onclick="clearSmartSheetData()" id="clearDataBtn"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold shadow-xs transition"
+                        title="Clear stored data">
+                        <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Clear Data
+                    </button>
+
+                    <button onclick="openColumnMapperModal()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-white hover:bg-neutral-50 text-[#242424] border border-neutral-200 text-xs font-bold shadow-sm transition">
+                        <svg class="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                        </svg>
+                        Map Columns
+                    </button>
+
+                    <button onclick="exportSmartPivotCSV()"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Export Pivot CSV
+                    </button>
+                </div>
+            </header>
+
+            <!-- ================= VIEW TABS & GROUPING BAR ================= -->
+            <section
+                class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white/80 rounded-2xl p-3 border border-neutral-200/70">
+                <!-- Left: Navigation Tabs -->
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button id="tabBtn-pivot" onclick="switchViewTab('pivot')"
+                        class="tab-btn active px-4 py-2 rounded-xl text-xs font-extrabold transition">
+                        Smart Pivot Table
+                    </button>
+                    <button id="tabBtn-analytics" onclick="switchViewTab('analytics')"
+                        class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100 transition">
+                        Insights &amp; Fulfillment
+                    </button>
+                    <button id="tabBtn-audit" onclick="switchViewTab('audit')"
+                        class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold text-neutral-600 hover:bg-neutral-100 transition">
+                        Raw CSV Audit
+                    </button>
+                </div>
+
+                <!-- Right: Strict Series Toggle & Grouping Mode -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Strict itemser_description Toggle -->
+                    <label
+                        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50/80 border border-amber-200/70 cursor-pointer select-none">
+                        <input type="checkbox" id="strictSeriesToggle" checked onchange="rebuildPivot()"
+                            class="w-3.5 h-3.5 accent-[#242424] rounded cursor-pointer">
+                        <span class="text-[11px] font-extrabold text-[#242424]">Only FABRIC &amp; Tailoring</span>
+                        <span id="excludedRowsBadge"
+                            class="hidden px-1.5 py-0.5 rounded-md bg-white text-[9px] font-extrabold text-amber-800 border border-amber-200">0
+                            skipped</span>
+                    </label>
+
+                    <!-- Pivot Grouping Mode -->
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Pivot
+                            Grouping:</span>
+                        <select id="groupModeSelect" onchange="rebuildPivot()"
+                            class="bg-white border border-neutral-200 rounded-xl px-3 py-1.5 text-xs font-bold text-[#242424] focus:outline-none focus:border-[#f4c74a]">
+                            <option value="customer_date" selected>Same-Day Pair (Customer + Order Date)</option>
+                            <option value="customer">Customer Summary (No Cross-Day Match)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 1: SMART PIVOT VIEW ================= -->
+            <section id="view-pivot" class="space-y-4">
+                <!-- Filter & Search Toolbar -->
+                <div class="bento-card rounded-3xl p-4 space-y-3.5">
+                    <!-- Row 1: Search + Dropdowns -->
+                    <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none"
+                                stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input type="text" id="searchInput" oninput="renderPivotTable()"
+                                placeholder="Search customer, phone, sale_order, DO (tranfer_order), PO (purc_order), fabric, garment..."
+                                class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs font-semibold text-[#242424] placeholder-neutral-400 focus:outline-none focus:bg-white focus:border-[#f4c74a]">
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Fulfillment Method Filter -->
+                            <select id="fulfillFilterSelect" onchange="renderPivotTable()"
+                                class="bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5 text-xs font-bold text-[#242424] focus:outline-none focus:border-[#f4c74a]">
+                                <option value="ALL">All Fabric Sources</option>
+                                <option value="CWH">CWH — Warehouse Fabric</option>
+                                <option value="SWA">SWA — Vendor Fabric</option>
+                                <option value="REG">REG — Store Fabric</option>
+                                <option value="STR">STR — Other Store Fabric</option>
+                            </select>
+
+                            <!-- Status Filter -->
+                            <select id="statusFilterSelect" onchange="renderPivotTable()"
+                                class="bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5 text-xs font-bold text-[#242424] focus:outline-none focus:border-[#f4c74a]">
+                                <option value="ALL">All Order Statuses</option>
+                            </select>
+
+                            <!-- Sort By -->
+                            <select id="sortSelect" onchange="renderPivotTable()"
+                                class="bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2.5 text-xs font-bold text-[#242424] focus:outline-none focus:border-[#f4c74a]">
+                                <option value="date_desc">Sort: Latest Order Date</option>
+                                <option value="date_asc">Sort: Oldest Order Date</option>
+                                <option value="value_desc">Sort: Highest Value</option>
+                                <option value="name_asc">Sort: Customer A-Z</option>
+                            </select>
+
+                            <!-- Column Toggle Menu Button -->
+                            <div class="relative" id="colMenuWrapper">
+                                <button onclick="toggleColMenu()"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-xs font-bold text-[#242424]">
+                                    <svg class="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor"
+                                        viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+                                    </svg>
+                                    Columns
+                                </button>
+                                <div id="colMenuDropdown"
+                                    class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-neutral-200 p-3 z-30 space-y-1.5">
+                                    <p
+                                        class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400 px-1 pb-1 border-b border-neutral-100">
+                                        Visible Columns</p>
+                                    <div id="colToggleList" class="space-y-1"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Quick Filter Pills -->
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <button id="pill-all" onclick="setQuickFilter('all')"
+                            class="filter-pill active px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-neutral-200 bg-white text-neutral-700">
+                            All Orders
+                        </button>
+                        <button id="pill-matched" onclick="setQuickFilter('matched')"
+                            class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-neutral-200 bg-white text-neutral-700">
+                            Same-Day Pair
+                        </button>
+                        <button id="pill-fabric_only" onclick="setQuickFilter('fabric_only')"
+                            class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-neutral-200 bg-white text-neutral-700">
+                            Fabric Only
+                        </button>
+                        <button id="pill-tailoring_only" onclick="setQuickFilter('tailoring_only')"
+                            class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-neutral-200 bg-white text-neutral-700">
+                            Tailoring / OSF
+                        </button>
+                        <span class="h-4 w-px bg-neutral-200 mx-0.5 hidden sm:inline-block"></span>
+                        <button id="pill-has_to" onclick="setQuickFilter('has_to')"
+                            class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-cyan-200 bg-cyan-50/70 text-cyan-900">
+                            DO Number
+                        </button>
+                        <button id="pill-has_po" onclick="setQuickFilter('has_po')"
+                            class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-violet-200 bg-violet-50/70 text-violet-900">
+                            PO Number
+                        </button>
+                        <button id="pill-store_reg" onclick="setQuickFilter('store_reg')"
+                            class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-emerald-200 bg-emerald-50/70 text-emerald-900">
+                            Store Fabric (REG)
+                        </button>
+                        <button id="pill-pending_doc" onclick="setQuickFilter('pending_doc')"
+                            title="FABRIC sales orders with SWA, CWH, or STR and no purc_order or tranfer_order"
+                            class="filter-pill px-3.5 py-1.5 rounded-full text-[11px] font-extrabold border border-rose-200 bg-rose-50/70 text-rose-800">
+                            Pending DO/PO
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Smart Pivot Table Card -->
+                <div class="bento-card rounded-3xl overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[1180px]">
+                            <thead>
+                                <tr id="pivotTableHead"
+                                    class="bg-neutral-50 border-b border-neutral-200 text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">
+                                    <!-- Dynamically rendered headers -->
+                                </tr>
+                            </thead>
+                            <tbody id="pivotTableBody" class="divide-y divide-neutral-100 text-xs">
+                                <!-- Dynamically rendered rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="pivotEmptyState" class="hidden py-16 px-6 text-center">
+                        <div
+                            class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-neutral-100 flex items-center justify-center text-neutral-400">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                            </svg>
+                        </div>
+                        <h4 id="emptyStateTitle" class="text-sm font-extrabold text-[#242424]">Upload a Sales Order CSV
+                            to get started</h4>
+                        <p id="emptyStateDesc" class="text-xs text-neutral-500 font-medium mt-1">Click "Upload Sales
+                            CSV" above or drag and drop your CSV file anywhere on this page.</p>
+                    </div>
+
+                    <!-- Footer Summary Bar -->
+                    <div
+                        class="bg-[#242424] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-4 text-xs">
+                        <span id="tableShowingCount" class="font-bold text-neutral-300">Showing 0 visits</span>
+                        <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-bold">
+                            <span class="text-amber-300">Fabric Qty: <strong id="footerFabricQtySum"
+                                    class="text-white">0</strong></span>
+                            <span class="text-indigo-300">Tailoring Qty: <strong id="footerTailoringQtySum"
+                                    class="text-white">0</strong></span>
+                            <span class="text-neutral-300">Fabric ₹: <strong id="footerFabricValSum"
+                                    class="text-white">₹0</strong></span>
+                            <span class="text-neutral-300">Tailoring ₹: <strong id="footerTailoringValSum"
+                                    class="text-white">₹0</strong></span>
+                            <span class="text-[#f4c74a]">Grand Total: <strong id="footerGrandTotalSum"
+                                    class="text-[#f4c74a]">₹0</strong></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 2: INSIGHTS & FULFILLMENT VIEW ================= -->
+            <section id="view-analytics" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Pairing Mix -->
+                <div class="bento-card rounded-3xl p-6">
+                    <h3 class="text-sm font-extrabold text-[#242424] mb-1">Same-Day Order Pairing Breakdown</h3>
+                    <p class="text-xs text-neutral-500 font-medium mb-5">How visits split between paired
+                        Fabric+Tailoring, Fabric Only, and Tailoring/OSF</p>
+                    <div id="analyticsPairingBars" class="space-y-3.5"></div>
+                </div>
+
+                <!-- Fabric Fulfillment Method Breakdown -->
+                <div class="bento-card rounded-3xl p-6">
+                    <h3 class="text-sm font-extrabold text-[#242424] mb-1">Fabric Fulfillment Sources
+                        (`fullfill_method`)</h3>
+                    <p class="text-xs text-neutral-500 font-medium mb-5">CWH (Warehouse), SWA (Vendor), REG (Store
+                        Stock), and STR (Other Store)</p>
+                    <div id="analyticsFulfillBars" class="space-y-3.5"></div>
+                </div>
+
+                <!-- Top Garments -->
+                <div class="bento-card rounded-3xl p-6">
+                    <h3 class="text-sm font-extrabold text-[#242424] mb-1">Top Tailoring Garments (by `order_quantity`)
+                    </h3>
+                    <p class="text-xs text-neutral-500 font-medium mb-4">Most frequently booked tailoring services</p>
+                    <div id="analyticsTopGarments" class="space-y-2.5"></div>
+                </div>
+
+                <!-- Top Fabrics -->
+                <div class="bento-card rounded-3xl p-6">
+                    <h3 class="text-sm font-extrabold text-[#242424] mb-1">Top Fabrics Sold (by `order_quantity`)</h3>
+                    <p class="text-xs text-neutral-500 font-medium mb-4">Highest volume fabric items across all sales
+                        orders</p>
+                    <div id="analyticsTopFabrics" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- ================= TAB 3: RAW CSV AUDIT VIEW ================= -->
+            <section id="view-audit" class="hidden space-y-4">
+                <div class="bento-card rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-[#242424]">Raw Classified Line-Item Audit</h3>
+                        <p class="text-xs text-neutral-500 font-medium">Verify exact CSV rows after
+                            `itemser_description` mapping and classification</p>
+                    </div>
+                    <input type="text" id="auditSearchInput" oninput="renderRawAudit()" placeholder="Filter raw rows..."
+                        class="w-full sm:w-72 px-4 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-semibold focus:outline-none focus:border-[#f4c74a]">
+                </div>
+
+                <div class="bento-card rounded-3xl overflow-hidden">
+                    <div class="overflow-x-auto max-h-[65vh]">
+                        <table class="w-full text-left border-collapse min-w-[1050px]">
+                            <thead
+                                class="sticky top-0 bg-neutral-50 border-b border-neutral-200 text-[10px] font-extrabold uppercase tracking-wider text-neutral-500 z-10">
+                                <tr>
+                                    <th class="py-3 px-3">#</th>
+                                    <th class="py-3 px-3">Class</th>
+                                    <th class="py-3 px-3">sale_order</th>
+                                    <th class="py-3 px-3">Order Date</th>
+                                    <th class="py-3 px-3">itemser_description</th>
+                                    <th class="py-3 px-3">fullfill_method</th>
+                                    <th class="py-3 px-3">DO (tranfer_order)</th>
+                                    <th class="py-3 px-3">PO (purc_order)</th>
+                                    <th class="py-3 px-3">Customer</th>
+                                    <th class="py-3 px-3">Item / Garment</th>
+                                    <th class="py-3 px-3 text-right">order_quantity</th>
+                                    <th class="py-3 px-3">Status</th>
+                                    <th class="py-3 px-3 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rawAuditTableBody" class="divide-y divide-neutral-100 text-[11px]"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+                </div>
+            </div>
+        </main>
+
+        <div class="mt-auto py-4 text-center text-neutral-400 text-[10px] font-extrabold uppercase tracking-widest">
+            Manager &copy; 2026
+        </div>
+    </div> <!-- end main content column -->
+
+    <!-- ================= CUSTOMER 360° SLIDE-OVER DRAWER ================= -->
+    <div id="drawerBackdrop" onclick="closeCustomerDrawer()"
+        class="fixed inset-0 bg-[#242424]/45 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+    <aside id="customerDrawer"
+        class="drawer-panel drawer-closed fixed top-0 right-0 h-full w-full max-w-2xl bg-[#fbf9f4] shadow-2xl z-50 flex flex-col border-l border-neutral-200">
+        <!-- Drawer Header -->
+        <div class="p-5 sm:p-6 bg-white border-b border-neutral-200 flex items-start justify-between gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 id="drawerCustomerName" class="text-xl font-extrabold text-[#242424]">Customer Name</h2>
+                    <span id="drawerMatchBadge"></span>
+                </div>
+                <p id="drawerCustomerPhone" class="text-xs font-bold text-neutral-500 mt-0.5"></p>
+                <p id="drawerSubMeta" class="text-[11px] font-semibold text-neutral-400 mt-1"></p>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="copyDrawerWhatsAppSummary()"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                            d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    WhatsApp Copy
+                </button>
+                <button onclick="closeCustomerDrawer()"
+                    class="p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Drawer Body -->
+        <div id="drawerBody" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+            <!-- Populated dynamically -->
+        </div>
+    </aside>
+
+    <!-- ================= COLUMN MAPPER MODAL ================= -->
+    <div id="columnMapperModal"
+        class="fixed inset-0 bg-[#242424]/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div
+            class="bg-white rounded-[2rem] max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-neutral-200 overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-neutral-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-extrabold text-[#242424]">CSV Column Mapper</h3>
+                    <p class="text-xs text-neutral-500 font-medium mt-0.5">Verify or adjust how your uploaded CSV
+                        headers map to SmartSheet fields.</p>
+                </div>
+                <button onclick="closeColumnMapperModal()"
+                    class="p-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div id="mapperFieldsContainer" class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Populated dynamically -->
+            </div>
+
+            <div class="p-4 sm:p-5 bg-neutral-50 border-t border-neutral-200 flex items-center justify-between gap-3">
+                <button
+                    onclick="autoDetectColumnMapping(csvHeaders); renderMapperModalFields(); showToast('Auto-detected column headers');"
+                    class="px-4 py-2.5 rounded-xl bg-white border border-neutral-200 text-xs font-bold text-[#242424] hover:bg-neutral-100 transition">
+                    Re-Auto Detect
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeColumnMapperModal()"
+                        class="px-4 py-2.5 rounded-xl bg-neutral-200/70 text-xs font-bold text-[#242424] hover:bg-neutral-200 transition">
+                        Cancel
+                    </button>
+                    <button onclick="applyColumnMapping()"
+                        class="px-5 py-2.5 rounded-xl bg-[#242424] text-[#f4c74a] text-xs font-extrabold hover:bg-black transition shadow-md">
+                        Apply &amp; Rebuild Pivot
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= APPLICATION SCRIPT ================= -->
+    <script>
+        /* =========================================================================
+           1. GLOBAL STATE & FIELD DEFINITIONS
+           ========================================================================= */
+        let csvHeaders = [];
+        let rawRows = [];
+        let classifiedRows = [];
+        let pivotGroups = [];
+        let columnMap = {};
+        let activeQuickFilter = 'all';
+        let activeDrawerGroupId = null;
+
+        // Visible columns configuration for the Smart Pivot table
+        const TABLE_COLUMNS = [
+            { key: 'customer', label: 'Customer & Order Date', visible: true },
+            { key: 'match', label: 'Pairing Status', visible: true },
+            { key: 'orders', label: 'Sales Orders (sale_order)', visible: true },
+            { key: 'transferOrder', label: 'DO (tranfer_order)', visible: true },
+            { key: 'purchaseOrder', label: 'PO (purc_order)', visible: true },
+            { key: 'fabrics', label: 'Fabrics & Qty', visible: true },
+            { key: 'garments', label: 'Tailoring Garments & Qty', visible: true },
+            { key: 'datesStatus', label: 'Status & Key Dates', visible: true },
+            { key: 'value', label: 'Order Value', visible: true },
+            { key: 'action', label: 'Inspect', visible: true }
+        ];
+
+        // Field mapping definitions with exact ERP headers prioritized first
+        const MAPPABLE_FIELDS = [
+            { key: 'orderNo', label: 'Sales Order (sale_order) *', aliases: ['sale_order', 'sales_order', 'sale order', 'sales order', 'order_no', 'order no', 'so_no', 'so no', 'order_number', 'so_number', 'voucher_no', 'bill_no'] },
+            { key: 'orderType', label: 'Series (itemser_description) *', aliases: ['itemser_description', 'itemser description', 'item_series', 'series', 'order_type', 'order type', 'department', 'dept', 'category', 'division', 'type'] },
+            { key: 'transferOrder', label: 'DO / Transfer Order (tranfer_order)', aliases: ['tranfer_order', 'transfer_order', 'tranfer order', 'transfer order', 'do_number', 'do_no', 'do number', 'delivery_order', 'to_no', 'to_number'] },
+            { key: 'purchaseOrder', label: 'PO / Purchase Order (purc_order)', aliases: ['purc_order', 'purchase_order', 'purc order', 'purchase order', 'po_number', 'po_no', 'po number'] },
+            { key: 'fulfillMethod', label: 'Fulfillment Method (fullfill_method)', aliases: ['fullfill_method', 'fulfill_method', 'fullfill method', 'fulfill method', 'fulfillment_method', 'fulfillment_type', 'fabric_source', 'source_type'] },
+            { key: 'customerName', label: 'Customer Name *', aliases: ['customer_name', 'customer name', 'cust_name', 'party_name', 'party name', 'client_name', 'customer', 'buyer_name', 'account_name', 'name'] },
+            { key: 'phone', label: 'Customer Mobile / Phone', aliases: ['mobile', 'mobile_no', 'phone', 'phone_no', 'contact_no', 'contact', 'cust_mobile', 'telephone', 'whatsapp'] },
+            { key: 'itemName', label: 'Fabric / Garment Description *', aliases: ['item_description', 'item description', 'product_name', 'product', 'item_name', 'item name', 'garment', 'fabric_name', 'description', 'sku_name', 'article'] },
+            { key: 'itemCode', label: 'Item Code / SKU / WO', aliases: ['item_code', 'item code', 'sku', 'work_order', 'wo_no', 'fabric_code', 'design_code', 'article_code', 'barcode', 'code'] },
+            { key: 'qty', label: 'Order Quantity (order_quantity)', aliases: ['order_quantity', 'order quantity', 'ord_qty', 'quantity', 'qty', 'meters', 'mtr', 'pcs', 'units'] },
+            { key: 'unit', label: 'Unit / UOM', aliases: ['uom', 'unit', 'unit_name', 'measure'] },
+            { key: 'amount', label: 'Amount / Net Value', aliases: ['net_amount', 'net amount', 'amount', 'total_amount', 'total amount', 'total', 'net_value', 'value', 'gross_amount', 'bill_amount', 'line_total', 'rate', 'price'] },
+            { key: 'orderDate', label: 'Order / Booked Date *', aliases: ['order_date', 'order date', 'sale_order_date', 'sale order date', 'so_date', 'so date', 'booked_date', 'booked date', 'doc_date', 'doc date', 'bill_date', 'bill date', 'voucher_date', 'created_date', 'booking_date', 'tran_date', 'trans_date', 'order_dt', 'so_dt', 'date'] },
+            { key: 'trialDate', label: 'Trial Date', aliases: ['trial_date', 'trial date', 'trail_date', 'fitting_date', 'first_trial'] },
+            { key: 'deliveryDate', label: 'Delivery Date', aliases: ['delivery_date', 'delivery date', 'due_date', 'due date', 'promised_date', 'del_date', 'commit_date'] },
+            { key: 'status', label: 'Order / WO Status', aliases: ['wo_order_status', 'wo order status', 'wo_status', 'order_status', 'order status', 'status', 'stage', 'current_status', 'workflow_status'] },
+            { key: 'salesperson', label: 'Salesperson / Stylist', aliases: ['salesperson', 'sales_person', 'stylist', 'sales_rep', 'executive', 'staff', 'attended_by', 'created_by'] },
+            { key: 'store', label: 'Store / Branch', aliases: ['store', 'store_name', 'branch', 'location', 'showroom', 'outlet', 'site'] },
+            { key: 'balance', label: 'Balance Due', aliases: ['balance_due', 'balance', 'due_amount', 'pending_amount', 'outstanding'] },
+            { key: 'remarks', label: 'Remarks / Notes', aliases: ['remarks', 'notes', 'comments', 'narration', 'instructions'] }
+        ];
+
+        // Fabric Fulfillment Method metadata (CWH, SWA, REG, STR)
+        const FULFILL_METHOD_META = {
+            'CWH': { code: 'CWH', label: 'Warehouse Fabric', short: 'Warehouse', bg: 'bg-cyan-50', text: 'text-cyan-800', border: 'border-cyan-200', dot: 'bg-cyan-500' },
+            'SWA': { code: 'SWA', label: 'Vendor Fabric', short: 'Vendor', bg: 'bg-violet-50', text: 'text-violet-800', border: 'border-violet-200', dot: 'bg-violet-500' },
+            'REG': { code: 'REG', label: 'Store Fabric', short: 'Store Stock', bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-500' },
+            'STR': { code: 'STR', label: 'Other Store Fabric', short: 'Other Store', bg: 'bg-sky-50', text: 'text-sky-800', border: 'border-sky-200', dot: 'bg-sky-500' }
+        };
+
+        // Only these fulfillment methods require a Warehouse DO (tranfer_order) or Vendor PO (purc_order)
+        const PENDING_FULFILL_METHODS = new Set(['SWA', 'CWH', 'STR']);
+
+        function hasValidOrderDoc(val) {
+            if (!val) return false;
+            const norm = String(val).trim().toUpperCase();
+            return norm !== '' && norm !== '-' && norm !== 'N/A' && norm !== 'NA' && norm !== 'NULL' && norm !== 'NONE';
+        }
+
+        /* =========================================================================
+           2. UTILITIES (PARSING, FORMATTING, TOAST, CLIPBOARD)
+           ========================================================================= */
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatINR(num) {
+            const val = Number(num) || 0;
+            return '₹' + Math.round(val).toLocaleString('en-IN');
+        }
+
+        function formatQty(num) {
+            const val = Number(num) || 0;
+            if (Math.abs(val - Math.round(val)) < 0.001) return String(Math.round(val));
+            return val.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        function parseNumberSafe(val) {
+            if (val === null || val === undefined) return 0;
+            const cleaned = String(val).replace(/[₹$,\s]/g, '').trim();
+            const parsed = parseFloat(cleaned);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        function parseDateFlexible(str) {
+            if (!str || str === '-' || String(str).toLowerCase() === 'null' || String(str).toLowerCase() === 'n/a') return null;
+            const s = String(str).trim();
+            const monthNames = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+
+            // DD-MMM-YYYY or DD-MMM-YY with optional timestamp
+            const dmyAlpha = s.match(/^(\d{1,2})[-\/\s]([a-zA-Z]{3,})[-\/\s](\d{2,4})(?:[\sT].*)?$/);
+            if (dmyAlpha) {
+                const day = parseInt(dmyAlpha[1], 10);
+                const mon = monthNames[dmyAlpha[2].slice(0, 3).toLowerCase()];
+                let yr = parseInt(dmyAlpha[3], 10);
+                if (yr < 100) yr += 2000;
+                if (mon !== undefined) return new Date(yr, mon, day);
+            }
+
+            // MMM-DD-YYYY or MMM DD, YYYY with optional timestamp
+            const mdyAlpha = s.match(/^([a-zA-Z]{3,})[-\/\s](\d{1,2}),?[-\/\s](\d{2,4})(?:[\sT].*)?$/);
+            if (mdyAlpha) {
+                const mon = monthNames[mdyAlpha[1].slice(0, 3).toLowerCase()];
+                const day = parseInt(mdyAlpha[2], 10);
+                let yr = parseInt(mdyAlpha[3], 10);
+                if (yr < 100) yr += 2000;
+                if (mon !== undefined) return new Date(yr, mon, day);
+            }
+
+            // DD-MM-YYYY or DD/MM/YYYY with optional timestamp (Indian format prioritized)
+            const dmyNum = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})(?:[\sT].*)?$/);
+            if (dmyNum) {
+                const p1 = parseInt(dmyNum[1], 10);
+                const p2 = parseInt(dmyNum[2], 10);
+                let yr = parseInt(dmyNum[3], 10);
+                if (yr < 100) yr += 2000;
+                if (p2 <= 12) return new Date(yr, p2 - 1, p1);
+                return new Date(yr, p1 - 1, p2);
+            }
+
+            // YYYY-MM-DD with optional timestamp
+            const ymd = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[\sT].*)?/);
+            if (ymd) {
+                return new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10));
+            }
+
+            const fallback = new Date(s);
+            if (isNaN(fallback.getTime())) return null;
+            return new Date(fallback.getFullYear(), fallback.getMonth(), fallback.getDate());
+        }
+
+        function getDateKey(dateObj, rawFallback = '') {
+            if (dateObj && !isNaN(dateObj.getTime())) {
+                const y = dateObj.getFullYear();
+                const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const d = String(dateObj.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            }
+            const cleaned = String(rawFallback || '').trim().split(/[\sT]/)[0];
+            return cleaned || 'NO-DATE';
+        }
+
+        function formatDateShort(dateObj, fallbackRaw = '') {
+            if (dateObj && !isNaN(dateObj.getTime())) {
+                return dateObj.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+            return fallbackRaw ? String(fallbackRaw).trim() : '—';
+        }
+
+        function getFulfillMethodMeta(code) {
+            if (!code) return null;
+            const norm = String(code).trim().toUpperCase();
+            if (!norm) return null;
+            if (FULFILL_METHOD_META[norm]) return FULFILL_METHOD_META[norm];
+            return { code: norm, label: norm, short: norm, bg: 'bg-neutral-100', text: 'text-neutral-700', border: 'border-neutral-200', dot: 'bg-neutral-400' };
+        }
+
+        function renderFulfillBadgeHTML(code, compact = false) {
+            const meta = getFulfillMethodMeta(code);
+            if (!meta) return '';
+            return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-extrabold border ${meta.bg} ${meta.text} ${meta.border} whitespace-nowrap" title="${escapeHTML(meta.code + ' — ' + meta.label)}">
+                <span class="w-1.5 h-1.5 rounded-full ${meta.dot}"></span>${escapeHTML(compact ? meta.code : `${meta.code} · ${meta.short}`)}
+            </span>`;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : 'bg-[#242424] text-[#f4c74a] border border-white/10';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-xs font-extrabold flex items-center gap-2 ${colors} transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyTextSafe(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (ok) {
+                    showToast('Copied WhatsApp summary to clipboard!');
+                    return;
+                }
+            } catch (e) {
+                console.warn('execCommand fallback error:', e);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Copied WhatsApp summary to clipboard!'))
+                    .catch(() => showToast('Unable to copy to clipboard', 'error'));
+            }
+        }
+
+        /* =========================================================================
+           3. ROBUST RFC-4180 CSV PARSER
+           ========================================================================= */
+        function parseCSVText(text) {
+            const cleanText = text.replace(/^\uFEFF/, ''); // strip UTF-8 BOM
+            const rows = [];
+            let currentRow = [];
+            let currentVal = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < cleanText.length; i++) {
+                const ch = cleanText[i];
+                const next = cleanText[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentVal += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentVal.trim());
+                        currentVal = '';
+                    } else if (ch === '\r' && next === '\n') {
+                        currentRow.push(currentVal.trim());
+                        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        currentRow.push(currentVal.trim());
+                        if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+                        currentRow = [];
+                        currentVal = '';
+                    } else {
+                        currentVal += ch;
+                    }
+                }
+            }
+            if (currentVal.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentVal.trim());
+                if (currentRow.some(cell => cell !== '')) rows.push(currentRow);
+            }
+
+            if (rows.length < 2) return { headers: [], data: [] };
+
+            const headers = rows[0].map((h, idx) => h || `Column_${idx + 1}`);
+            const data = [];
+            for (let r = 1; r < rows.length; r++) {
+                const obj = {};
+                headers.forEach((h, cIdx) => {
+                    obj[h] = rows[r][cIdx] !== undefined ? rows[r][cIdx] : '';
+                });
+                data.push(obj);
+            }
+            return { headers, data };
+        }
+
+        function normalizeHeaderName(str) {
+            return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function autoDetectColumnMapping(headers) {
+            columnMap = {};
+            const usedHeaders = new Set();
+
+            // Pass 1: Exact normalized match
+            MAPPABLE_FIELDS.forEach(field => {
+                for (const alias of field.aliases) {
+                    const normAlias = normalizeHeaderName(alias);
+                    const found = headers.find(h => !usedHeaders.has(h) && normalizeHeaderName(h) === normAlias);
+                    if (found) {
+                        columnMap[field.key] = found;
+                        usedHeaders.add(found);
+                        break;
+                    }
+                }
+            });
+
+            // Pass 2: Partial contains match for remaining unmapped fields
+            MAPPABLE_FIELDS.forEach(field => {
+                if (columnMap[field.key]) return;
+                for (const alias of field.aliases) {
+                    const normAlias = normalizeHeaderName(alias);
+                    if (normAlias.length < 4) continue;
+                    const found = headers.find(h => !usedHeaders.has(h) && normalizeHeaderName(h).includes(normAlias));
+                    if (found) {
+                        columnMap[field.key] = found;
+                        usedHeaders.add(found);
+                        break;
+                    }
+                }
+            });
+        }
+
+        /* =========================================================================
+           4. CORE CLASSIFICATION & SAME-DAY PAIRING ENGINE
+           ========================================================================= */
+        function getFieldVal(rawRow, fieldKey) {
+            const header = columnMap[fieldKey];
+            if (!header) return '';
+            const val = rawRow[header];
+            return val !== undefined && val !== null ? String(val).trim() : '';
+        }
+
+        function classifyLineItem(rec, strictSeriesOnly) {
+            const seriesNorm = (rec.orderType || '').trim().toUpperCase();
+
+            // Primary rule: itemser_description === FABRIC or Tailoring
+            if (seriesNorm) {
+                if (seriesNorm === 'FABRIC' || seriesNorm === 'FABRICS' || seriesNorm.includes('FABRIC')) {
+                    return 'fabric';
+                }
+                if (seriesNorm === 'TAILORING' || seriesNorm.includes('TAILOR') || seriesNorm.includes('STITCH')) {
+                    return 'tailoring';
+                }
+                if (strictSeriesOnly) {
+                    return 'excluded';
+                }
+                return 'other';
+            }
+
+            // Fallback heuristic only when itemser_description column is blank/unmapped
+            const textPool = `${rec.orderNo} ${rec.itemName} ${rec.itemCode}`.toUpperCase();
+            if (/\b(STITCHING|TAILORING|ALTERATION|SUIT|COAT|TROUSER|SHIRT REGULAR|SHERWANI|BUNDI|WAISTCOAT|TUXEDO|KURTA)\b/.test(textPool)) {
+                return 'tailoring';
+            }
+            if (/\b(FABRIC|SUITING|SHIRTING|WOOL|LINEN|COTTON|MTR|METER|TWILL|TWEED|RAYMOND|SCABAL|VITALE|REDA|HOLLAND)\b/.test(textPool) || rec.fulfillMethod) {
+                return 'fabric';
+            }
+            return strictSeriesOnly ? 'excluded' : 'other';
+        }
+
+        function rebuildPivot() {
+            const strictSeriesOnly = document.getElementById('strictSeriesToggle').checked;
+            const groupMode = document.getElementById('groupModeSelect').value;
+
+            classifiedRows = [];
+            let excludedRowsCount = 0;
+
+            // Step 1: Parse & classify every CSV row
+            rawRows.forEach((raw, idx) => {
+                const customerName = getFieldVal(raw, 'customerName') || 'WALK-IN CUSTOMER';
+                const phone = getFieldVal(raw, 'phone');
+                const orderNo = getFieldVal(raw, 'orderNo') || `SO-ROW-${idx + 1}`;
+                const orderType = getFieldVal(raw, 'orderType');
+                const fulfillMethod = getFieldVal(raw, 'fulfillMethod').toUpperCase();
+                const rawTransferOrder = getFieldVal(raw, 'transferOrder');
+                const rawPurchaseOrder = getFieldVal(raw, 'purchaseOrder');
+                const transferOrder = hasValidOrderDoc(rawTransferOrder) ? rawTransferOrder : '';
+                const purchaseOrder = hasValidOrderDoc(rawPurchaseOrder) ? rawPurchaseOrder : '';
+                const itemName = getFieldVal(raw, 'itemName') || orderType || 'Unnamed Item';
+                const itemCode = getFieldVal(raw, 'itemCode');
+                const rawQtyStr = getFieldVal(raw, 'qty');
+                const qty = rawQtyStr !== '' ? parseNumberSafe(rawQtyStr) : 1;
+                const unit = getFieldVal(raw, 'unit');
+                const amount = parseNumberSafe(getFieldVal(raw, 'amount'));
+                const orderDateRaw = getFieldVal(raw, 'orderDate');
+                const trialDateRaw = getFieldVal(raw, 'trialDate');
+                const deliveryDateRaw = getFieldVal(raw, 'deliveryDate');
+                const status = getFieldVal(raw, 'status');
+                const salesperson = getFieldVal(raw, 'salesperson');
+                const store = getFieldVal(raw, 'store');
+                const balance = parseNumberSafe(getFieldVal(raw, 'balance'));
+                const remarks = getFieldVal(raw, 'remarks');
+
+                const orderDateObj = parseDateFlexible(orderDateRaw);
+
+                const rec = {
+                    rowIndex: idx + 1,
+                    customerName,
+                    customerKeyNorm: customerName.toUpperCase().replace(/\s+/g, ' ').trim(),
+                    phone,
+                    phoneDigits: phone.replace(/\D/g, '').slice(-10),
+                    orderNo,
+                    orderType,
+                    fulfillMethod,
+                    transferOrder,
+                    purchaseOrder,
+                    itemName,
+                    itemCode,
+                    qty,
+                    unit,
+                    amount,
+                    orderDateRaw,
+                    orderDateObj,
+                    orderDateKey: getDateKey(orderDateObj, orderDateRaw),
+                    trialDateRaw,
+                    trialDateObj: parseDateFlexible(trialDateRaw),
+                    deliveryDateRaw,
+                    deliveryDateObj: parseDateFlexible(deliveryDateRaw),
+                    status,
+                    salesperson,
+                    store,
+                    balance,
+                    remarks,
+                    raw
+                };
+
+                rec.classification = classifyLineItem(rec, strictSeriesOnly);
+                if (rec.classification === 'excluded') {
+                    excludedRowsCount++;
+                    return;
+                }
+                classifiedRows.push(rec);
+            });
+
+            // Display skipped non-FABRIC/Tailoring count badge
+            const skippedBadge = document.getElementById('excludedRowsBadge');
+            if (skippedBadge) {
+                if (excludedRowsCount > 0) {
+                    skippedBadge.textContent = `${excludedRowsCount} non-F/T skipped`;
+                    skippedBadge.classList.remove('hidden');
+                } else {
+                    skippedBadge.classList.add('hidden');
+                }
+            }
+
+            // Pre-compute distinct order dates per unique customer so repeat visits show "Visit 1/2"
+            const customerVisitDatesMap = new Map();
+            classifiedRows.forEach(rec => {
+                const baseKey = (rec.phoneDigits && rec.phoneDigits.length >= 7)
+                    ? `${rec.customerKeyNorm}__${rec.phoneDigits}`
+                    : rec.customerKeyNorm;
+                if (!customerVisitDatesMap.has(baseKey)) {
+                    customerVisitDatesMap.set(baseKey, new Set());
+                }
+                customerVisitDatesMap.get(baseKey).add(rec.orderDateKey);
+            });
+
+            // Step 2: Group strictly by Customer + Same Order Date (default) or Customer Summary
+            const groupMap = new Map();
+
+            classifiedRows.forEach(rec => {
+                let baseKey = rec.customerKeyNorm;
+                if (rec.phoneDigits && rec.phoneDigits.length >= 7) {
+                    baseKey = `${rec.customerKeyNorm}__${rec.phoneDigits}`;
+                }
+
+                const dateKey = rec.orderDateKey;
+                const groupKey = (groupMode === 'customer_date') ? `${baseKey}__${dateKey}` : baseKey;
+
+                if (!groupMap.has(groupKey)) {
+                    const visitDatesSorted = Array.from(customerVisitDatesMap.get(baseKey) || []).sort();
+                    const visitNumber = visitDatesSorted.indexOf(dateKey) + 1;
+
+                    groupMap.set(groupKey, {
+                        id: groupKey,
+                        customerBaseKey: baseKey,
+                        groupMode,
+                        orderDateKey: groupMode === 'customer_date' ? dateKey : '',
+                        orderDateLabel: groupMode === 'customer_date' ? formatDateShort(rec.orderDateObj, rec.orderDateRaw) : '',
+                        totalCustomerVisits: visitDatesSorted.length,
+                        visitNumber: groupMode === 'customer_date' ? visitNumber : visitDatesSorted.length,
+                        dailySessionsMap: new Map(),
+                        dailySessions: [],
+                        customerName: rec.customerName,
+                        phone: rec.phone,
+                        fabricSOs: new Set(),
+                        tailoringSOs: new Set(),
+                        otherSOs: new Set(),
+                        fabricFulfillMethods: new Set(),
+                        transferOrders: new Set(),
+                        fabricTransferOrders: new Set(),
+                        tailoringTransferOrders: new Set(),
+                        purchaseOrders: new Set(),
+                        fabricPurchaseOrders: new Set(),
+                        tailoringPurchaseOrders: new Set(),
+                        fabrics: [],
+                        garments: [],
+                        others: [],
+                        allItems: [],
+                        fabricValue: 0,
+                        tailoringValue: 0,
+                        otherValue: 0,
+                        totalValue: 0,
+                        totalFabricQty: 0,
+                        totalGarmentQty: 0,
+                        latestOrderDate: null,
+                        earliestTrialDate: null,
+                        earliestDeliveryDate: null,
+                        statuses: new Set(),
+                        salespersons: new Set(),
+                        stores: new Set(),
+                        totalBalance: 0,
+                        remarksList: new Set()
+                    });
+                }
+
+                const g = groupMap.get(groupKey);
+                if (!g.phone && rec.phone) g.phone = rec.phone;
+
+                // Keep per-day session buckets inside every group so cross-day orders NEVER collide
+                if (!g.dailySessionsMap.has(dateKey)) {
+                    g.dailySessionsMap.set(dateKey, {
+                        dateKey,
+                        dateObj: rec.orderDateObj,
+                        dateLabel: formatDateShort(rec.orderDateObj, rec.orderDateRaw),
+                        fabricSOs: new Set(),
+                        tailoringSOs: new Set(),
+                        transferOrders: new Set(),
+                        purchaseOrders: new Set(),
+                        fabrics: [],
+                        garments: [],
+                        others: []
+                    });
+                }
+                const session = g.dailySessionsMap.get(dateKey);
+
+                g.allItems.push(rec);
+                g.totalValue += rec.amount;
+                if (rec.balance > 0) g.totalBalance += rec.balance;
+                if (rec.status) g.statuses.add(rec.status);
+                if (rec.salesperson) g.salespersons.add(rec.salesperson);
+                if (rec.store) g.stores.add(rec.store);
+                if (rec.remarks) g.remarksList.add(rec.remarks);
+
+                if (rec.transferOrder) {
+                    g.transferOrders.add(rec.transferOrder);
+                    session.transferOrders.add(rec.transferOrder);
+                }
+                if (rec.purchaseOrder) {
+                    g.purchaseOrders.add(rec.purchaseOrder);
+                    session.purchaseOrders.add(rec.purchaseOrder);
+                }
+
+                if (rec.classification === 'fabric') {
+                    g.fabricSOs.add(rec.orderNo);
+                    session.fabricSOs.add(rec.orderNo);
+                    if (rec.fulfillMethod) g.fabricFulfillMethods.add(rec.fulfillMethod);
+                    if (rec.transferOrder) g.fabricTransferOrders.add(rec.transferOrder);
+                    if (rec.purchaseOrder) g.fabricPurchaseOrders.add(rec.purchaseOrder);
+                    g.fabrics.push(rec);
+                    session.fabrics.push(rec);
+                    g.fabricValue += rec.amount;
+                    g.totalFabricQty += rec.qty;
+                } else if (rec.classification === 'tailoring') {
+                    g.tailoringSOs.add(rec.orderNo);
+                    session.tailoringSOs.add(rec.orderNo);
+                    if (rec.transferOrder) g.tailoringTransferOrders.add(rec.transferOrder);
+                    if (rec.purchaseOrder) g.tailoringPurchaseOrders.add(rec.purchaseOrder);
+                    g.garments.push(rec);
+                    session.garments.push(rec);
+                    g.tailoringValue += rec.amount;
+                    g.totalGarmentQty += rec.qty;
+                } else {
+                    g.otherSOs.add(rec.orderNo);
+                    g.others.push(rec);
+                    session.others.push(rec);
+                    g.otherValue += rec.amount;
+                }
+
+                if (rec.orderDateObj && (!g.latestOrderDate || rec.orderDateObj > g.latestOrderDate)) {
+                    g.latestOrderDate = rec.orderDateObj;
+                }
+                if (rec.trialDateObj && (!g.earliestTrialDate || rec.trialDateObj < g.earliestTrialDate)) {
+                    g.earliestTrialDate = rec.trialDateObj;
+                }
+                if (rec.deliveryDateObj && (!g.earliestDeliveryDate || rec.deliveryDateObj < g.earliestDeliveryDate)) {
+                    g.earliestDeliveryDate = rec.deliveryDateObj;
+                }
+            });
+
+            // Step 3: Evaluate strict same-day pairing, Store Fabric (REG), and Pending DO/PO rules
+            pivotGroups = Array.from(groupMap.values()).map(g => {
+                g.dailySessions = Array.from(g.dailySessionsMap.values())
+                    .sort((a, b) => (b.dateObj ? b.dateObj.getTime() : 0) - (a.dateObj ? a.dateObj.getTime() : 0))
+                    .map(s => {
+                        const sFab = s.fabrics.length > 0;
+                        const sTlr = s.garments.length > 0;
+                        if (sFab && sTlr) {
+                            s.matchType = 'matched';
+                            s.matchLabel = 'Same-Day Matched Pair';
+                        } else if (sFab) {
+                            s.matchType = 'fabric_only';
+                            s.matchLabel = 'Fabric Only (Unstitched)';
+                        } else if (sTlr) {
+                            s.matchType = 'tailoring_only';
+                            s.matchLabel = 'Tailoring / OSF Only';
+                        } else {
+                            s.matchType = 'rtw';
+                            s.matchLabel = 'RTW / Other';
+                        }
+                        return s;
+                    });
+
+                const hasFab = g.fabrics.length > 0;
+                const hasTlr = g.garments.length > 0;
+                const sameDayMatchedCount = g.dailySessions.filter(s => s.matchType === 'matched').length;
+                const sameDayFabOnlyCount = g.dailySessions.filter(s => s.matchType === 'fabric_only').length;
+                const sameDayTlrOnlyCount = g.dailySessions.filter(s => s.matchType === 'tailoring_only').length;
+
+                g.sameDayMatchedCount = sameDayMatchedCount;
+                g.sameDayFabOnlyCount = sameDayFabOnlyCount;
+                g.sameDayTlrOnlyCount = sameDayTlrOnlyCount;
+
+                // Pair ONLY when Fabric SO and Tailoring SO were booked on the SAME Order Date
+                if (sameDayMatchedCount > 0) {
+                    g.matchType = 'matched';
+                    g.matchLabel = g.groupMode === 'customer_date'
+                        ? 'Same-Day Matched Pair'
+                        : `Matched (${sameDayMatchedCount} same-day)`;
+                } else if (hasFab && hasTlr) {
+                    g.matchType = 'diff_date';
+                    g.matchLabel = 'Different Dates (Unpaired)';
+                } else if (hasFab && !hasTlr) {
+                    g.matchType = 'fabric_only';
+                    g.matchLabel = 'Fabric Only (Unstitched)';
+                } else if (!hasFab && hasTlr) {
+                    g.matchType = 'tailoring_only';
+                    g.matchLabel = 'Tailoring / OSF Only';
+                } else {
+                    g.matchType = 'rtw';
+                    g.matchLabel = 'RTW / Accessories';
+                }
+
+                // Only allocate DO/PO to Tailoring SOs booked on the SAME date as the Fabric SO
+                g.sameDayAllocatableTailoringSOs = new Set();
+                g.dailySessions.forEach(s => {
+                    if (s.fabrics.length > 0 && s.tailoringSOs.size > 0) {
+                        s.tailoringSOs.forEach(so => g.sameDayAllocatableTailoringSOs.add(so));
+                    }
+                });
+
+                // Evaluate Pending DO/PO strictly per FABRIC sale_order:
+                // Classified as Pending DO/PO ONLY when fullfill_method is SWA, CWH, or STR
+                // AND neither tranfer_order nor purc_order is generated for that FABRIC sale_order.
+                const fabricSOTrackingMap = new Map();
+                g.fabrics.forEach(f => {
+                    const soKey = f.orderNo || 'UNKNOWN-FAB-SO';
+                    if (!fabricSOTrackingMap.has(soKey)) {
+                        fabricSOTrackingMap.set(soKey, {
+                            orderNo: soKey,
+                            hasTO: false,
+                            hasPO: false,
+                            pendingMethods: new Set()
+                        });
+                    }
+                    const entry = fabricSOTrackingMap.get(soKey);
+                    if (hasValidOrderDoc(f.transferOrder)) entry.hasTO = true;
+                    if (hasValidOrderDoc(f.purchaseOrder)) entry.hasPO = true;
+                    if (PENDING_FULFILL_METHODS.has(f.fulfillMethod)) {
+                        entry.pendingMethods.add(f.fulfillMethod);
+                    }
+                });
+
+                g.pendingFabricSOs = Array.from(fabricSOTrackingMap.values())
+                    .filter(so => so.pendingMethods.size > 0 && !so.hasTO && !so.hasPO)
+                    .map(so => ({
+                        orderNo: so.orderNo,
+                        methods: Array.from(so.pendingMethods)
+                    }));
+                g.pendingFabricSONos = new Set(g.pendingFabricSOs.map(p => p.orderNo));
+
+                // REG check: fabrics without DO/PO whose fullfill_method is REG are Store Fabric (NOT pending)
+                g.hasStoreFabric = g.fabrics.some(f => f.fulfillMethod === 'REG');
+                g.allStoreFabric = hasFab && g.fabrics.every(f => f.fulfillMethod === 'REG');
+                g.hasPendingFabricDoc = g.pendingFabricSOs.length > 0;
+
+                const statusArr = Array.from(g.statuses).filter(Boolean);
+                const activeStatus = statusArr.find(s => !/closed|delivered|completed|cancel/i.test(s));
+                g.primaryStatus = activeStatus || statusArr[0] || 'Active';
+
+                return g;
+            });
+
+            populateStatusDropdown();
+            renderPivotTable();
+            renderAnalytics();
+            renderRawAudit();
+        }
+
+        /* =========================================================================
+           5. FILTER RENDERING
+           ========================================================================= */
+        function populateStatusDropdown() {
+            const select = document.getElementById('statusFilterSelect');
+            const current = select.value;
+            const statuses = new Set();
+            pivotGroups.forEach(g => g.statuses.forEach(s => statuses.add(s)));
+
+            let html = '<option value="ALL">All Order Statuses</option>';
+            Array.from(statuses).sort().forEach(s => {
+                html += `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`;
+            });
+            select.innerHTML = html;
+            if (Array.from(statuses).includes(current)) select.value = current;
+        }
+
+        function setQuickFilter(filterKey) {
+            activeQuickFilter = filterKey;
+            document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.getElementById(`pill-${filterKey}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            renderPivotTable();
+        }
+
+        function isColVisible(key) {
+            const col = TABLE_COLUMNS.find(c => c.key === key);
+            return col ? col.visible : true;
+        }
+
+        function toggleColMenu() {
+            document.getElementById('colMenuDropdown').classList.toggle('hidden');
+        }
+
+        function buildColumnToggleMenu() {
+            const list = document.getElementById('colToggleList');
+            list.innerHTML = TABLE_COLUMNS.map(col => `
+                <label class="flex items-center gap-2 px-1.5 py-1 rounded-lg hover:bg-neutral-50 cursor-pointer text-xs font-semibold text-[#242424]">
+                    <input type="checkbox" ${col.visible ? 'checked' : ''} onchange="toggleColumnVisibility('${col.key}', this.checked)" class="accent-[#242424] rounded">
+                    <span>${escapeHTML(col.label)}</span>
+                </label>
+            `).join('');
+        }
+
+        function toggleColumnVisibility(key, checked) {
+            const col = TABLE_COLUMNS.find(c => c.key === key);
+            if (col) col.visible = checked;
+            renderPivotTable();
+        }
+
+        function getFilteredGroups() {
+            const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+            const fulfillFilter = document.getElementById('fulfillFilterSelect').value;
+            const statusFilter = document.getElementById('statusFilterSelect').value;
+            const sortBy = document.getElementById('sortSelect').value;
+
+            let filtered = pivotGroups.filter(g => {
+                // Quick filter pills
+                if (activeQuickFilter === 'matched' && g.matchType !== 'matched') return false;
+                if (activeQuickFilter === 'fabric_only' && g.matchType !== 'fabric_only') return false;
+                if (activeQuickFilter === 'tailoring_only' && g.matchType !== 'tailoring_only') return false;
+                if (activeQuickFilter === 'has_to' && g.transferOrders.size === 0) return false;
+                if (activeQuickFilter === 'has_po' && g.purchaseOrders.size === 0) return false;
+                if (activeQuickFilter === 'store_reg' && !g.hasStoreFabric) return false;
+                if (activeQuickFilter === 'pending_doc' && !g.hasPendingFabricDoc) return false;
+
+                // Fulfillment method dropdown
+                if (fulfillFilter !== 'ALL' && !g.fabricFulfillMethods.has(fulfillFilter)) return false;
+
+                // Status dropdown
+                if (statusFilter !== 'ALL' && !g.statuses.has(statusFilter)) return false;
+
+                // Search query across customer, SOs, DO, PO, fabrics, garments, statuses
+                if (q) {
+                    const haystack = [
+                        g.customerName,
+                        g.phone,
+                        g.orderDateLabel,
+                        ...Array.from(g.fabricSOs),
+                        ...Array.from(g.tailoringSOs),
+                        ...Array.from(g.transferOrders),
+                        ...Array.from(g.purchaseOrders),
+                        ...Array.from(g.fabricFulfillMethods),
+                        ...Array.from(g.statuses),
+                        ...Array.from(g.stores),
+                        ...Array.from(g.salespersons),
+                        ...g.fabrics.map(f => `${f.itemName} ${f.itemCode}`),
+                        ...g.garments.map(t => `${t.itemName} ${t.itemCode}`)
+                    ].join(' ').toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            // Sorting
+            filtered.sort((a, b) => {
+                if (sortBy === 'date_desc') {
+                    return (b.latestOrderDate ? b.latestOrderDate.getTime() : 0) - (a.latestOrderDate ? a.latestOrderDate.getTime() : 0);
+                }
+                if (sortBy === 'date_asc') {
+                    return (a.latestOrderDate ? a.latestOrderDate.getTime() : 0) - (b.latestOrderDate ? b.latestOrderDate.getTime() : 0);
+                }
+                if (sortBy === 'value_desc') {
+                    return b.totalValue - a.totalValue;
+                }
+                if (sortBy === 'name_asc') {
+                    return a.customerName.localeCompare(b.customerName);
+                }
+                return 0;
+            });
+
+            return filtered;
+        }
+
+        function getMatchBadgeHTML(matchType, group = null) {
+            if (matchType === 'matched') {
+                let extraNote = '';
+                if (group && group.groupMode === 'customer' && (group.sameDayFabOnlyCount > 0 || group.sameDayTlrOnlyCount > 0)) {
+                    const extras = [];
+                    if (group.sameDayFabOnlyCount > 0) extras.push(`+${group.sameDayFabOnlyCount} Fab-Only day${group.sameDayFabOnlyCount > 1 ? 's' : ''}`);
+                    if (group.sameDayTlrOnlyCount > 0) extras.push(`+${group.sameDayTlrOnlyCount} Tlr-Only day${group.sameDayTlrOnlyCount > 1 ? 's' : ''}`);
+                    extraNote = `<span class="block mt-1 text-[9px] font-bold text-amber-700">${extras.join(', ')}</span>`;
+                }
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Same-Day Pair
+                </span>${extraNote}`;
+            }
+            if (matchType === 'diff_date') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-orange-50 text-orange-700 border border-orange-200 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span> Diff. Dates (Unpaired)
+                </span>`;
+            }
+            if (matchType === 'fabric_only') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Fabric Only
+                </span>`;
+            }
+            if (matchType === 'tailoring_only') {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+                    <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Tailoring / OSF
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-neutral-100 text-neutral-600 border border-neutral-200 whitespace-nowrap">
+                RTW / Other
+            </span>`;
+        }
+
+        /* =========================================================================
+           6. SMART PIVOT TABLE RENDERER
+           ========================================================================= */
+        function renderPivotTable() {
+            const thead = document.getElementById('pivotTableHead');
+            const tbody = document.getElementById('pivotTableBody');
+            const emptyState = document.getElementById('pivotEmptyState');
+
+            // Render dynamic table headers
+            let headHTML = '';
+            if (isColVisible('customer')) headHTML += '<th class="py-3.5 px-4">Customer &amp; Date</th>';
+            if (isColVisible('match')) headHTML += '<th class="py-3.5 px-3">Pairing</th>';
+            if (isColVisible('orders')) headHTML += '<th class="py-3.5 px-3">Bifurcated sale_order</th>';
+            if (isColVisible('transferOrder')) headHTML += '<th class="py-3.5 px-3">DO (tranfer_order)</th>';
+            if (isColVisible('purchaseOrder')) headHTML += '<th class="py-3.5 px-3">PO (purc_order)</th>';
+            if (isColVisible('fabrics')) headHTML += '<th class="py-3.5 px-3">Fabrics &amp; order_quantity</th>';
+            if (isColVisible('garments')) headHTML += '<th class="py-3.5 px-3">Tailoring &amp; order_quantity</th>';
+            if (isColVisible('datesStatus')) headHTML += '<th class="py-3.5 px-3">Status &amp; Key Dates</th>';
+            if (isColVisible('value')) headHTML += '<th class="py-3.5 px-3 text-right">Value</th>';
+            if (isColVisible('action')) headHTML += '<th class="py-3.5 px-3 text-center">Inspect</th>';
+            thead.innerHTML = headHTML;
+
+            const filtered = getFilteredGroups();
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                const titleEl = document.getElementById('emptyStateTitle');
+                const descEl = document.getElementById('emptyStateDesc');
+                if (rawRows.length === 0) {
+                    if (titleEl) titleEl.textContent = 'Upload a Sales Order CSV to get started';
+                    if (descEl) descEl.textContent = 'Click "Upload Sales CSV" above or drag and drop your CSV file anywhere on this page.';
+                } else {
+                    if (titleEl) titleEl.textContent = 'No matching orders found';
+                    if (descEl) descEl.textContent = 'Try adjusting your search query, fulfillment filter, or quick filter pills.';
+                }
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            // Render table rows
+            tbody.innerHTML = filtered.map(g => {
+                const encodedId = encodeURIComponent(g.id);
+                const sameDayTlrList = Array.from(g.sameDayAllocatableTailoringSOs);
+                const allocTargetHTML = sameDayTlrList.length > 0
+                    ? `<span class="block text-[9px] font-bold text-indigo-700 mt-1">Allocate → ${escapeHTML(sameDayTlrList.join(', '))}</span>`
+                    : '';
+
+                // Bifurcated Sales Orders cell
+                const fabSOsHTML = Array.from(g.fabricSOs).map(so => `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">
+                        <span class="text-[8px] uppercase text-amber-600">FAB</span> ${escapeHTML(so)}
+                    </span>
+                `).join('');
+
+                const tlrSOsHTML = Array.from(g.tailoringSOs).map(so => `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-50 text-indigo-800 border border-indigo-200 whitespace-nowrap">
+                        <span class="text-[8px] uppercase text-indigo-500">TLR</span> ${escapeHTML(so)}
+                    </span>
+                `).join('');
+
+                const othSOsHTML = Array.from(g.otherSOs).map(so => `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-neutral-100 text-neutral-600 border border-neutral-200 whitespace-nowrap">
+                        ${escapeHTML(so)}
+                    </span>
+                `).join('');
+
+                // DO (tranfer_order) cell
+                let toHTML = '';
+                const toArr = Array.from(g.transferOrders);
+                if (toArr.length > 0) {
+                    toHTML = `<div class="flex flex-wrap gap-1">${toArr.map(to => `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-cyan-50 text-cyan-800 border border-cyan-200 whitespace-nowrap">
+                            DO: ${escapeHTML(to)}
+                        </span>
+                    `).join('')}</div>${allocTargetHTML}`;
+                } else if (g.allStoreFabric && g.purchaseOrders.size === 0) {
+                    toHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">Store Stock (REG)</span>`;
+                } else if (g.hasPendingFabricDoc) {
+                    const pendingSummary = g.pendingFabricSOs.map(p => `${p.orderNo} (${p.methods.join('/')})`).join(', ');
+                    toHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap" title="Pending DO/PO for: ${escapeHTML(pendingSummary)}">Pending DO/PO</span>`;
+                } else {
+                    toHTML = '<span class="text-[10px] text-neutral-400 font-semibold">—</span>';
+                }
+
+                // Append Pending DO/PO alert if another Fabric SO on the same visit is still pending
+                if (toArr.length > 0 && g.hasPendingFabricDoc) {
+                    const pendingSummary = g.pendingFabricSOs.map(p => `${p.orderNo} (${p.methods.join('/')})`).join(', ');
+                    toHTML += `<div class="mt-1"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap" title="Pending DO/PO for: ${escapeHTML(pendingSummary)}">Pending DO/PO</span></div>`;
+                }
+
+                // PO (purc_order) cell
+                let poHTML = '';
+                const poArr = Array.from(g.purchaseOrders);
+                if (poArr.length > 0) {
+                    poHTML = `<div class="flex flex-wrap gap-1">${poArr.map(po => `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-violet-50 text-violet-800 border border-violet-200 whitespace-nowrap">
+                            PO: ${escapeHTML(po)}
+                        </span>
+                    `).join('')}</div>${allocTargetHTML}`;
+                } else if (g.allStoreFabric && toArr.length === 0) {
+                    poHTML = `<span class="text-[10px] font-bold text-emerald-700">REG (No PO Req.)</span>`;
+                } else {
+                    poHTML = '<span class="text-[10px] text-neutral-400 font-semibold">—</span>';
+                }
+
+                // Fabrics list with order_quantity, fullfill_method, DO/PO badges
+                let fabricsHTML = '';
+                if (g.fabrics.length > 0) {
+                    const itemsMarkup = g.fabrics.slice(0, 3).map(f => {
+                        const isThisSOPending = g.pendingFabricSONos.has(f.orderNo) && PENDING_FULFILL_METHODS.has(f.fulfillMethod);
+                        return `
+                        <div class="bg-amber-50/45 border ${isThisSOPending ? 'border-rose-300' : 'border-amber-200/60'} rounded-xl px-2.5 py-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-bold text-[#242424] text-[11px] leading-snug">${escapeHTML(f.itemName)}</span>
+                                <span class="shrink-0 px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-900 font-extrabold text-[10px] whitespace-nowrap">Qty: ${escapeHTML(formatQty(f.qty))}${f.unit ? ' ' + escapeHTML(f.unit) : ''}</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1 mt-1">
+                                ${f.fulfillMethod ? renderFulfillBadgeHTML(f.fulfillMethod, true) : ''}
+                                ${f.transferOrder ? `<span class="px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 text-[9px] font-extrabold">DO: ${escapeHTML(f.transferOrder)}</span>` : ''}
+                                ${f.purchaseOrder ? `<span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-800 border border-violet-200 text-[9px] font-extrabold">PO: ${escapeHTML(f.purchaseOrder)}</span>` : ''}
+                                ${isThisSOPending ? `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[9px] font-extrabold">Pending DO/PO</span>` : ''}
+                            </div>
+                        </div>`;
+                    }).join('');
+                    const moreFab = g.fabrics.length > 3 ? `<p class="text-[10px] font-extrabold text-amber-700 pl-1">+${g.fabrics.length - 3} more fabric lines</p>` : '';
+                    fabricsHTML = `<div class="space-y-1.5 min-w-[210px]">${itemsMarkup}${moreFab}
+                        <p class="text-[10px] font-extrabold text-amber-800 pt-0.5">Total Fabric Qty: ${escapeHTML(formatQty(g.totalFabricQty))}</p>
+                    </div>`;
+                } else {
+                    fabricsHTML = '<span class="text-[10px] text-neutral-400 font-semibold italic">Outside / No Fabric SO</span>';
+                }
+
+                // Garments list with order_quantity
+                let garmentsHTML = '';
+                if (g.garments.length > 0) {
+                    const itemsMarkup = g.garments.slice(0, 3).map(t => `
+                        <div class="bg-indigo-50/45 border border-indigo-200/60 rounded-xl px-2.5 py-1.5">
+                            <div class="flex items-start justify-between gap-2">
+                                <span class="font-bold text-[#242424] text-[11px] leading-snug">${escapeHTML(t.itemName)}</span>
+                                <span class="shrink-0 px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-900 font-extrabold text-[10px] whitespace-nowrap">Qty: ${escapeHTML(formatQty(t.qty))}${t.unit ? ' ' + escapeHTML(t.unit) : ''}</span>
+                            </div>
+                            ${t.status ? `<p class="text-[9px] font-bold text-indigo-600 mt-0.5">${escapeHTML(t.status)}</p>` : ''}
+                        </div>
+                    `).join('');
+                    const moreTlr = g.garments.length > 3 ? `<p class="text-[10px] font-extrabold text-indigo-700 pl-1">+${g.garments.length - 3} more garments</p>` : '';
+                    garmentsHTML = `<div class="space-y-1.5 min-w-[200px]">${itemsMarkup}${moreTlr}
+                        <p class="text-[10px] font-extrabold text-indigo-800 pt-0.5">Total Tailoring Qty: ${escapeHTML(formatQty(g.totalGarmentQty))}</p>
+                    </div>`;
+                } else {
+                    garmentsHTML = '<span class="text-[10px] text-neutral-400 font-semibold italic">Unstitched / No Tailoring SO</span>';
+                }
+
+                // Customer + Order Date + Repeat Visit badge
+                const visitBadge = g.totalCustomerVisits > 1
+                    ? (g.groupMode === 'customer_date'
+                        ? `<span class="px-1.5 py-0.5 rounded-md bg-neutral-100 text-neutral-600 border border-neutral-200 text-[9px] font-extrabold">Visit ${g.visitNumber}/${g.totalCustomerVisits}</span>`
+                        : `<span class="px-1.5 py-0.5 rounded-md bg-neutral-100 text-neutral-600 border border-neutral-200 text-[9px] font-extrabold">${g.totalCustomerVisits} Visit Days</span>`)
+                    : '';
+
+                const dateLabel = g.groupMode === 'customer_date'
+                    ? (g.orderDateLabel || formatDateShort(g.latestOrderDate))
+                    : formatDateShort(g.latestOrderDate);
+
+                // Key Dates & Status cell
+                const statusBadge = `<span class="inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-neutral-100 text-[#242424] border border-neutral-200">${escapeHTML(g.primaryStatus)}</span>`;
+                const trialStr = g.earliestTrialDate ? `<p class="text-[10px] font-semibold text-neutral-500 mt-1">Trial: <strong class="text-[#242424]">${escapeHTML(formatDateShort(g.earliestTrialDate))}</strong></p>` : '';
+                const delivStr = g.earliestDeliveryDate ? `<p class="text-[10px] font-semibold text-neutral-500">Deliv: <strong class="text-emerald-700">${escapeHTML(formatDateShort(g.earliestDeliveryDate))}</strong></p>` : '';
+
+                let rowCells = '';
+                if (isColVisible('customer')) {
+                    rowCells += `
+                        <td class="py-3.5 px-4 align-top">
+                            <div class="font-extrabold text-[#242424] text-xs">${escapeHTML(g.customerName)}</div>
+                            ${g.phone ? `<div class="text-[10px] font-bold text-neutral-500 mt-0.5">${escapeHTML(g.phone)}</div>` : ''}
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <span class="px-2 py-0.5 rounded-md bg-[#f4c74a]/25 text-[#242424] text-[10px] font-extrabold">${escapeHTML(dateLabel)}</span>
+                                ${visitBadge}
+                            </div>
+                        </td>`;
+                }
+                if (isColVisible('match')) {
+                    rowCells += `<td class="py-3.5 px-3 align-top">${getMatchBadgeHTML(g.matchType, g)}</td>`;
+                }
+                if (isColVisible('orders')) {
+                    rowCells += `<td class="py-3.5 px-3 align-top"><div class="flex flex-col gap-1 items-start">${fabSOsHTML}${tlrSOsHTML}${othSOsHTML}</div></td>`;
+                }
+                if (isColVisible('transferOrder')) {
+                    rowCells += `<td class="py-3.5 px-3 align-top">${toHTML}</td>`;
+                }
+                if (isColVisible('purchaseOrder')) {
+                    rowCells += `<td class="py-3.5 px-3 align-top">${poHTML}</td>`;
+                }
+                if (isColVisible('fabrics')) {
+                    rowCells += `<td class="py-3.5 px-3 align-top">${fabricsHTML}</td>`;
+                }
+                if (isColVisible('garments')) {
+                    rowCells += `<td class="py-3.5 px-3 align-top">${garmentsHTML}</td>`;
+                }
+                if (isColVisible('datesStatus')) {
+                    rowCells += `<td class="py-3.5 px-3 align-top">${statusBadge}${trialStr}${delivStr}</td>`;
+                }
+                if (isColVisible('value')) {
+                    rowCells += `
+                        <td class="py-3.5 px-3 align-top text-right whitespace-nowrap">
+                            <div class="font-extrabold text-[#242424] text-xs">${escapeHTML(formatINR(g.totalValue))}</div>
+                            ${g.fabricValue > 0 ? `<div class="text-[9px] font-bold text-amber-700 mt-0.5">Fab: ${escapeHTML(formatINR(g.fabricValue))}</div>` : ''}
+                            ${g.tailoringValue > 0 ? `<div class="text-[9px] font-bold text-indigo-700">Tlr: ${escapeHTML(formatINR(g.tailoringValue))}</div>` : ''}
+                        </td>`;
+                }
+                if (isColVisible('action')) {
+                    rowCells += `
+                        <td class="py-3.5 px-3 align-top text-center">
+                            <button onclick="event.stopPropagation(); openCustomerDrawer(decodeURIComponent('${encodedId}'))" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-neutral-100 hover:bg-[#242424] hover:text-[#f4c74a] text-[#242424] text-[10px] font-extrabold transition">
+                                360°
+                            </button>
+                        </td>`;
+                }
+
+                return `<tr class="pivot-row cursor-pointer" onclick="openCustomerDrawer(decodeURIComponent('${encodedId}'))">${rowCells}</tr>`;
+            }).join('');
+
+            // Update footer summary totals
+            const sumFabQty = filtered.reduce((acc, g) => acc + g.totalFabricQty, 0);
+            const sumTlrQty = filtered.reduce((acc, g) => acc + g.totalGarmentQty, 0);
+            const sumFabVal = filtered.reduce((acc, g) => acc + g.fabricValue, 0);
+            const sumTlrVal = filtered.reduce((acc, g) => acc + g.tailoringValue, 0);
+            const sumGrandVal = filtered.reduce((acc, g) => acc + g.totalValue, 0);
+
+            document.getElementById('tableShowingCount').textContent = `Showing ${filtered.length} of ${pivotGroups.length} visits`;
+            document.getElementById('footerFabricQtySum').textContent = formatQty(sumFabQty);
+            document.getElementById('footerTailoringQtySum').textContent = formatQty(sumTlrQty);
+            document.getElementById('footerFabricValSum').textContent = formatINR(sumFabVal);
+            document.getElementById('footerTailoringValSum').textContent = formatINR(sumTlrVal);
+            document.getElementById('footerGrandTotalSum').textContent = formatINR(sumGrandVal);
+        }
+
+        /* =========================================================================
+           7. INSIGHTS & RAW CSV AUDIT RENDERERS + TAB SWITCHING
+           ========================================================================= */
+        function switchViewTab(tabKey) {
+            ['pivot', 'analytics', 'audit'].forEach(key => {
+                const viewEl = document.getElementById(`view-${key}`);
+                const btnEl = document.getElementById(`tabBtn-${key}`);
+                if (key === tabKey) {
+                    viewEl.classList.remove('hidden');
+                    btnEl.classList.add('active');
+                    btnEl.classList.remove('text-neutral-600', 'hover:bg-neutral-100');
+                } else {
+                    viewEl.classList.add('hidden');
+                    btnEl.classList.remove('active');
+                    btnEl.classList.add('text-neutral-600', 'hover:bg-neutral-100');
+                }
+            });
+        }
+
+        function renderAnalytics() {
+            const totalGroups = pivotGroups.length || 1;
+            const pairingCounts = [
+                { label: 'Same-Day Matched Pair', count: pivotGroups.filter(g => g.matchType === 'matched').length, color: 'bg-emerald-500' },
+                { label: 'Fabric Only (Unstitched)', count: pivotGroups.filter(g => g.matchType === 'fabric_only').length, color: 'bg-amber-400' },
+                { label: 'Tailoring / OSF Only', count: pivotGroups.filter(g => g.matchType === 'tailoring_only').length, color: 'bg-indigo-500' },
+                { label: 'Different Dates (Unpaired)', count: pivotGroups.filter(g => g.matchType === 'diff_date').length, color: 'bg-orange-400' }
+            ];
+
+            document.getElementById('analyticsPairingBars').innerHTML = pivotGroups.length === 0
+                ? '<p class="text-xs text-neutral-400 font-semibold">Upload a CSV to see pairing insights.</p>'
+                : pairingCounts.map(item => {
+                    const pct = Math.round((item.count / totalGroups) * 100);
+                    return `
+                        <div>
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-[#242424]">${escapeHTML(item.label)}</span>
+                                <span class="text-neutral-500">${item.count} (${pct}%)</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-neutral-100 rounded-full overflow-hidden">
+                                <div class="h-full ${item.color} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+                            </div>
+                        </div>`;
+                }).join('');
+
+            // Fabric Fulfillment breakdown
+            const fabricRows = classifiedRows.filter(r => r.classification === 'fabric');
+            const totalFabLines = fabricRows.length || 1;
+            const fulfillMethods = ['CWH', 'SWA', 'REG', 'STR'];
+            const fulfillBars = fulfillMethods.map(code => {
+                const meta = FULFILL_METHOD_META[code];
+                const count = fabricRows.filter(r => r.fulfillMethod === code).length;
+                const pct = Math.round((count / totalFabLines) * 100);
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-bold mb-1">
+                            <span class="text-[#242424]">${escapeHTML(meta.code)} — ${escapeHTML(meta.label)}</span>
+                            <span class="text-neutral-500">${count} lines (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-neutral-100 rounded-full overflow-hidden">
+                            <div class="h-full ${meta.dot} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            document.getElementById('analyticsFulfillBars').innerHTML = fabricRows.length === 0
+                ? '<p class="text-xs text-neutral-400 font-semibold">No fabric rows loaded yet.</p>'
+                : fulfillBars;
+
+            // Top Garments by order_quantity
+            const garmentMap = new Map();
+            classifiedRows.filter(r => r.classification === 'tailoring').forEach(r => {
+                const key = r.itemName || 'Unnamed Garment';
+                garmentMap.set(key, (garmentMap.get(key) || 0) + r.qty);
+            });
+            const topGarments = Array.from(garmentMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 7);
+            document.getElementById('analyticsTopGarments').innerHTML = topGarments.length === 0
+                ? '<p class="text-xs text-neutral-400 font-semibold">No tailoring rows loaded yet.</p>'
+                : topGarments.map(([name, qty], i) => `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-neutral-50 border border-neutral-100 text-xs">
+                        <span class="font-bold text-[#242424] truncate pr-3">${i + 1}. ${escapeHTML(name)}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 font-extrabold shrink-0">Qty: ${escapeHTML(formatQty(qty))}</span>
+                    </div>`).join('');
+
+            // Top Fabrics by order_quantity
+            const fabricMap = new Map();
+            fabricRows.forEach(r => {
+                const key = r.itemName || 'Unnamed Fabric';
+                fabricMap.set(key, (fabricMap.get(key) || 0) + r.qty);
+            });
+            const topFabrics = Array.from(fabricMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 7);
+            document.getElementById('analyticsTopFabrics').innerHTML = topFabrics.length === 0
+                ? '<p class="text-xs text-neutral-400 font-semibold">No fabric rows loaded yet.</p>'
+                : topFabrics.map(([name, qty], i) => `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-neutral-50 border border-neutral-100 text-xs">
+                        <span class="font-bold text-[#242424] truncate pr-3">${i + 1}. ${escapeHTML(name)}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 font-extrabold shrink-0">Qty: ${escapeHTML(formatQty(qty))}</span>
+                    </div>`).join('');
+        }
+
+        function renderRawAudit() {
+            const tbody = document.getElementById('rawAuditTableBody');
+            const q = (document.getElementById('auditSearchInput').value || '').trim().toLowerCase();
+
+            const rows = classifiedRows.filter(r => {
+                if (!q) return true;
+                return [
+                    r.classification, r.orderNo, r.orderDateRaw, r.orderType, r.fulfillMethod,
+                    r.transferOrder, r.purchaseOrder, r.customerName, r.itemName, r.status
+                ].join(' ').toLowerCase().includes(q);
+            });
+
+            if (rows.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="13" class="py-10 text-center text-xs font-semibold text-neutral-400">No rows to display. Upload a CSV to inspect raw line items.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = rows.slice(0, 500).map(r => {
+                const clsBadge = r.classification === 'fabric'
+                    ? '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 font-extrabold text-[10px]">FABRIC</span>'
+                    : (r.classification === 'tailoring'
+                        ? '<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-900 font-extrabold text-[10px]">TAILORING</span>'
+                        : '<span class="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-600 font-bold text-[10px]">OTHER</span>');
+
+                return `
+                    <tr class="hover:bg-neutral-50">
+                        <td class="py-2.5 px-3 text-neutral-400 font-bold">${r.rowIndex}</td>
+                        <td class="py-2.5 px-3">${clsBadge}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-[#242424] whitespace-nowrap">${escapeHTML(r.orderNo)}</td>
+                        <td class="py-2.5 px-3 text-neutral-600 whitespace-nowrap">${escapeHTML(formatDateShort(r.orderDateObj, r.orderDateRaw))}</td>
+                        <td class="py-2.5 px-3 font-bold text-neutral-700">${escapeHTML(r.orderType || '—')}</td>
+                        <td class="py-2.5 px-3">${r.fulfillMethod ? renderFulfillBadgeHTML(r.fulfillMethod, true) : '<span class="text-neutral-300">—</span>'}</td>
+                        <td class="py-2.5 px-3 font-bold text-cyan-800 whitespace-nowrap">${escapeHTML(r.transferOrder || '—')}</td>
+                        <td class="py-2.5 px-3 font-bold text-violet-800 whitespace-nowrap">${escapeHTML(r.purchaseOrder || '—')}</td>
+                        <td class="py-2.5 px-3 font-bold text-[#242424]">${escapeHTML(r.customerName)}</td>
+                        <td class="py-2.5 px-3 text-neutral-700">${escapeHTML(r.itemName)}</td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-[#242424]">${escapeHTML(formatQty(r.qty))}</td>
+                        <td class="py-2.5 px-3 text-neutral-600">${escapeHTML(r.status || '—')}</td>
+                        <td class="py-2.5 px-3 text-right font-extrabold text-[#242424] whitespace-nowrap">${escapeHTML(formatINR(r.amount))}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        /* =========================================================================
+           8. CUSTOMER 360° SLIDE-OVER DRAWER
+           ========================================================================= */
+        function openCustomerDrawer(groupId) {
+            const g = pivotGroups.find(item => item.id === groupId);
+            if (!g) return;
+            activeDrawerGroupId = groupId;
+
+            document.getElementById('drawerCustomerName').textContent = g.customerName;
+            document.getElementById('drawerMatchBadge').innerHTML = getMatchBadgeHTML(g.matchType, g);
+            document.getElementById('drawerCustomerPhone').textContent = g.phone || 'No mobile number recorded';
+
+            const metaParts = [];
+            if (g.orderDateLabel) metaParts.push(`Order Date: ${g.orderDateLabel}`);
+            if (g.stores.size > 0) metaParts.push(`Store: ${Array.from(g.stores).join(', ')}`);
+            if (g.salespersons.size > 0) metaParts.push(`Stylist: ${Array.from(g.salespersons).join(', ')}`);
+            document.getElementById('drawerSubMeta').textContent = metaParts.join(' · ');
+
+            // Warehouse DO / PO / Store Stock Allocation Card
+            const toList = Array.from(g.transferOrders);
+            const poList = Array.from(g.purchaseOrders);
+            const allocSOs = Array.from(g.sameDayAllocatableTailoringSOs);
+
+            const pendingAlertHTML = g.hasPendingFabricDoc
+                ? `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700">Pending DO/PO Alert (SWA / CWH / STR)</p>
+                        <p class="text-xs font-bold text-rose-900 mt-1">
+                            Fabric SO(s) awaiting Warehouse DO or Vendor PO:
+                            ${g.pendingFabricSOs.map(p => `<span class="inline-block px-1.5 py-0.5 ml-1 rounded bg-white border border-rose-200 text-rose-800">${escapeHTML(p.orderNo)} (${escapeHTML(p.methods.join('/'))})</span>`).join('')}
+                        </p>
+                   </div>`
+                : '';
+
+            const warehouseCardHTML = `
+                <div class="bg-white rounded-2xl p-4 border border-neutral-200 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-500">Warehouse &amp; Store Fabric Tracking</h3>
+                        ${allocSOs.length > 0 ? `<span class="text-[10px] font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-200">Allocate → ${escapeHTML(allocSOs.join(', '))}</span>` : ''}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="bg-cyan-50/60 border border-cyan-200/70 rounded-xl p-3">
+                            <p class="text-[9px] font-extrabold uppercase text-cyan-700">DO (tranfer_order)</p>
+                            <p class="text-xs font-extrabold text-[#242424] mt-1 break-all">${toList.length ? escapeHTML(toList.join(', ')) : '—'}</p>
+                        </div>
+                        <div class="bg-violet-50/60 border border-violet-200/70 rounded-xl p-3">
+                            <p class="text-[9px] font-extrabold uppercase text-violet-700">PO (purc_order)</p>
+                            <p class="text-xs font-extrabold text-[#242424] mt-1 break-all">${poList.length ? escapeHTML(poList.join(', ')) : '—'}</p>
+                        </div>
+                        <div class="bg-emerald-50/60 border border-emerald-200/70 rounded-xl p-3">
+                            <p class="text-[9px] font-extrabold uppercase text-emerald-700">Fulfillment Sources</p>
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                ${g.fabricFulfillMethods.size > 0
+                    ? Array.from(g.fabricFulfillMethods).map(m => renderFulfillBadgeHTML(m, false)).join('')
+                    : '<span class="text-xs font-bold text-neutral-400">—</span>'}
+                            </div>
+                        </div>
+                    </div>
+                    ${pendingAlertHTML}
+                </div>`;
+
+            // Fabric Items Section
+            const fabItemsHTML = g.fabrics.length > 0
+                ? g.fabrics.map(f => `
+                    <div class="bg-white rounded-2xl p-3.5 border border-amber-200/70 shadow-xs space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-[#242424]">${escapeHTML(f.itemName)}</p>
+                                <p class="text-[10px] font-bold text-neutral-500">SO: ${escapeHTML(f.orderNo)} · Date: ${escapeHTML(formatDateShort(f.orderDateObj, f.orderDateRaw))}</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-extrabold whitespace-nowrap">Qty: ${escapeHTML(formatQty(f.qty))}${f.unit ? ' ' + escapeHTML(f.unit) : ''}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-neutral-100 text-[10px]">
+                            <div class="flex flex-wrap items-center gap-1">
+                                ${f.fulfillMethod ? renderFulfillBadgeHTML(f.fulfillMethod, false) : ''}
+                                ${f.transferOrder ? `<span class="px-1.5 py-0.5 rounded bg-cyan-50 text-cyan-800 border border-cyan-200 font-extrabold">DO: ${escapeHTML(f.transferOrder)}</span>` : ''}
+                                ${f.purchaseOrder ? `<span class="px-1.5 py-0.5 rounded bg-violet-50 text-violet-800 border border-violet-200 font-extrabold">PO: ${escapeHTML(f.purchaseOrder)}</span>` : ''}
+                            </div>
+                            <span class="font-extrabold text-[#242424]">${escapeHTML(formatINR(f.amount))}</span>
+                        </div>
+                    </div>`).join('')
+                : '<p class="text-xs text-neutral-400 font-semibold italic bg-white rounded-2xl p-4 border border-neutral-200">No fabric orders recorded in this group.</p>';
+
+            // Tailoring Garments Section
+            const tlrItemsHTML = g.garments.length > 0
+                ? g.garments.map(t => `
+                    <div class="bg-white rounded-2xl p-3.5 border border-indigo-200/70 shadow-xs space-y-1.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-extrabold text-[#242424]">${escapeHTML(t.itemName)}</p>
+                                <p class="text-[10px] font-bold text-neutral-500">SO: ${escapeHTML(t.orderNo)} · Date: ${escapeHTML(formatDateShort(t.orderDateObj, t.orderDateRaw))}</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-900 text-[10px] font-extrabold whitespace-nowrap">Qty: ${escapeHTML(formatQty(t.qty))}${t.unit ? ' ' + escapeHTML(t.unit) : ''}</span>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-neutral-100 text-[10px]">
+                            <div class="flex flex-wrap items-center gap-2 text-neutral-500 font-bold">
+                                ${t.status ? `<span class="px-2 py-0.5 rounded bg-neutral-100 text-[#242424]">${escapeHTML(t.status)}</span>` : ''}
+                                ${t.trialDateObj ? `<span>Trial: ${escapeHTML(formatDateShort(t.trialDateObj))}</span>` : ''}
+                                ${t.deliveryDateObj ? `<span>Deliv: ${escapeHTML(formatDateShort(t.deliveryDateObj))}</span>` : ''}
+                            </div>
+                            <span class="font-extrabold text-[#242424]">${escapeHTML(formatINR(t.amount))}</span>
+                        </div>
+                    </div>`).join('')
+                : '<p class="text-xs text-neutral-400 font-semibold italic bg-white rounded-2xl p-4 border border-neutral-200">No tailoring orders recorded in this group.</p>';
+
+            // Multi-day session summary if Customer Summary mode has > 1 date
+            let sessionsHTML = '';
+            if (g.dailySessions.length > 1) {
+                sessionsHTML = `
+                    <div class="bg-white rounded-2xl p-4 border border-neutral-200 space-y-2.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-500">Day-by-Day Order Breakdown (No Cross-Day Collision)</h3>
+                        <div class="space-y-2">
+                            ${g.dailySessions.map(s => `
+                                <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-neutral-50 border border-neutral-200/70 text-[11px]">
+                                    <span class="font-extrabold text-[#242424]">${escapeHTML(s.dateLabel)}</span>
+                                    <span class="font-bold text-neutral-600">${s.fabrics.length} Fabric · ${s.garments.length} Tailoring</span>
+                                    ${getMatchBadgeHTML(s.matchType)}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`;
+            }
+
+            // Extra unmapped CSV columns inspector
+            const mappedHeaderSet = new Set(Object.values(columnMap).filter(Boolean));
+            const extraHeaders = csvHeaders.filter(h => !mappedHeaderSet.has(h));
+            const extraEntries = extraHeaders.map(h => {
+                const vals = Array.from(new Set(g.allItems.map(item => String(item.raw[h] || '').trim()).filter(Boolean)));
+                if (vals.length === 0) return '';
+                return `<div class="bg-neutral-50 rounded-xl px-3 py-2 border border-neutral-200/60">
+                    <p class="text-[9px] font-extrabold uppercase text-neutral-400 truncate" title="${escapeHTML(h)}">${escapeHTML(h)}</p>
+                    <p class="text-[11px] font-bold text-[#242424] mt-0.5 break-words">${escapeHTML(vals.slice(0, 4).join(', '))}${vals.length > 4 ? ` (+${vals.length - 4})` : ''}</p>
+                </div>`;
+            }).filter(Boolean).join('');
+
+            const extraSectionHTML = extraEntries
+                ? `<div class="bg-white rounded-2xl p-4 border border-neutral-200 space-y-3">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-500">Additional CSV Columns</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${extraEntries}</div>
+                   </div>`
+                : '';
+
+            document.getElementById('drawerBody').innerHTML = `
+                \x3C!-- Value Summary Strip -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-amber-50 border border-amber-200/70 rounded-2xl p-3">
+                        <p class="text-[9px] font-extrabold uppercase text-amber-700">Fabric Total</p>
+                        <p class="text-base font-extrabold text-[#242424] mt-0.5">${escapeHTML(formatINR(g.fabricValue))}</p>
+                        <p class="text-[10px] font-bold text-amber-800">Qty: ${escapeHTML(formatQty(g.totalFabricQty))}</p>
+                    </div>
+                    <div class="bg-indigo-50 border border-indigo-200/70 rounded-2xl p-3">
+                        <p class="text-[9px] font-extrabold uppercase text-indigo-700">Tailoring Total</p>
+                        <p class="text-base font-extrabold text-[#242424] mt-0.5">${escapeHTML(formatINR(g.tailoringValue))}</p>
+                        <p class="text-[10px] font-bold text-indigo-800">Qty: ${escapeHTML(formatQty(g.totalGarmentQty))}</p>
+                    </div>
+                    <div class="bg-[#242424] text-white rounded-2xl p-3">
+                        <p class="text-[9px] font-extrabold uppercase text-neutral-400">Combined</p>
+                        <p class="text-base font-extrabold text-[#f4c74a] mt-0.5">${escapeHTML(formatINR(g.totalValue))}</p>
+                        <p class="text-[10px] font-bold text-neutral-300">${g.allItems.length} line item(s)</p>
+                    </div>
+                </div>
+
+                ${warehouseCardHTML}
+                ${sessionsHTML}
+
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">Fabrics Purchased (${g.fabrics.length})</h3>
+                    ${fabItemsHTML}
+                </div>
+
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-800">Tailoring Garments (${g.garments.length})</h3>
+                    ${tlrItemsHTML}
+                </div>
+
+                ${extraSectionHTML}
+            `;
+
+            document.getElementById('drawerBackdrop').classList.remove('hidden');
+            const drawer = document.getElementById('customerDrawer');
+            drawer.classList.remove('drawer-closed');
+            drawer.classList.add('drawer-open');
+        }
+
+        function closeCustomerDrawer() {
+            const drawer = document.getElementById('customerDrawer');
+            drawer.classList.remove('drawer-open');
+            drawer.classList.add('drawer-closed');
+            document.getElementById('drawerBackdrop').classList.add('hidden');
+            activeDrawerGroupId = null;
+        }
+
+        function copyDrawerWhatsAppSummary() {
+            const g = pivotGroups.find(item => item.id === activeDrawerGroupId);
+            if (!g) return;
+
+            const lines = [
+                `*Order Summary — ${g.customerName}*`,
+                g.phone ? `Phone: ${g.phone}` : '',
+                g.orderDateLabel ? `Order Date: ${g.orderDateLabel}` : '',
+                `Pairing: ${g.matchLabel}`,
+                g.fabricSOs.size ? `Fabric SO: ${Array.from(g.fabricSOs).join(', ')}` : '',
+                g.tailoringSOs.size ? `Tailoring SO: ${Array.from(g.tailoringSOs).join(', ')}` : '',
+                g.transferOrders.size ? `DO (tranfer_order): ${Array.from(g.transferOrders).join(', ')}` : '',
+                g.purchaseOrders.size ? `PO (purc_order): ${Array.from(g.purchaseOrders).join(', ')}` : '',
+                g.fabricFulfillMethods.size ? `Fabric Source: ${Array.from(g.fabricFulfillMethods).join(', ')}` : '',
+                g.hasPendingFabricDoc ? `Pending DO/PO: ${g.pendingFabricSOs.map(p => `${p.orderNo} (${p.methods.join('/')})`).join(', ')}` : '',
+                '',
+                g.fabrics.length ? `*Fabrics (Total Qty: ${formatQty(g.totalFabricQty)}):*` : '',
+                ...g.fabrics.map(f => `- ${f.itemName} | Qty: ${formatQty(f.qty)}${f.fulfillMethod ? ` [${f.fulfillMethod}]` : ''}`),
+                '',
+                g.garments.length ? `*Tailoring Garments (Total Qty: ${formatQty(g.totalGarmentQty)}):*` : '',
+                ...g.garments.map(t => `- ${t.itemName} | Qty: ${formatQty(t.qty)}${t.status ? ` (${t.status})` : ''}`),
+                '',
+                `Total Value: ${formatINR(g.totalValue)}`
+            ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''));
+
+            copyTextSafe(lines.join('\n'));
+        }
+
+        /* =========================================================================
+           9. COLUMN MAPPER MODAL & CSV EXPORT
+           ========================================================================= */
+        function openColumnMapperModal() {
+            if (!csvHeaders.length) {
+                showToast('Upload a CSV file first to map its columns', 'error');
+                return;
+            }
+            renderMapperModalFields();
+            const modal = document.getElementById('columnMapperModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeColumnMapperModal() {
+            const modal = document.getElementById('columnMapperModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderMapperModalFields() {
+            const container = document.getElementById('mapperFieldsContainer');
+            const optionsHTML = ['<option value="">— Not Mapped —</option>']
+                .concat(csvHeaders.map(h => `<option value="${escapeHTML(h)}">${escapeHTML(h)}</option>`))
+                .join('');
+
+            container.innerHTML = MAPPABLE_FIELDS.map(f => `
+                <div class="space-y-1">
+                    <label class="block text-[11px] font-extrabold text-[#242424]">${escapeHTML(f.label)}</label>
+                    <select id="mapSelect-${f.key}" class="w-full px-3 py-2 rounded-xl bg-neutral-50 border border-neutral-200 text-xs font-semibold text-[#242424] focus:outline-none focus:border-[#f4c74a]">
+                        ${optionsHTML}
+                    </select>
+                </div>
+            `).join('');
+
+            MAPPABLE_FIELDS.forEach(f => {
+                const sel = document.getElementById(`mapSelect-${f.key}`);
+                if (sel && columnMap[f.key]) sel.value = columnMap[f.key];
+            });
+        }
+
+        function applyColumnMapping() {
+            MAPPABLE_FIELDS.forEach(f => {
+                const sel = document.getElementById(`mapSelect-${f.key}`);
+                columnMap[f.key] = sel ? sel.value : '';
+            });
+            closeColumnMapperModal();
+            rebuildPivot();
+            showToast('Column mapping applied!');
+        }
+
+        function csvEscape(val) {
+            const str = String(val ?? '');
+            if (/[",\n\r]/.test(str)) {
+                return `"${str.replace(/"/g, '""')}"`;
+            }
+            return str;
+        }
+
+        function exportSmartPivotCSV() {
+            const filtered = getFilteredGroups();
+            if (!filtered.length) {
+                showToast('No pivot rows to export', 'error');
+                return;
+            }
+
+            const headers = [
+                'Customer Name',
+                'Phone',
+                'Order Date',
+                'Pairing Status',
+                'Fabric sale_order',
+                'Tailoring sale_order',
+                'DO (tranfer_order)',
+                'PO (purc_order)',
+                'Fabric fullfill_method',
+                'Pending DO/PO (Fabric SO)',
+                'Allocate To Tailoring SO',
+                'Fabrics Purchased',
+                'Total Fabric order_quantity',
+                'Tailoring Garments',
+                'Total Tailoring order_quantity',
+                'Primary Status',
+                'Earliest Trial Date',
+                'Earliest Delivery Date',
+                'Fabric Value',
+                'Tailoring Value',
+                'Combined Value'
+            ];
+
+            const rows = filtered.map(g => [
+                g.customerName,
+                g.phone,
+                g.orderDateLabel || formatDateShort(g.latestOrderDate),
+                g.matchLabel,
+                Array.from(g.fabricSOs).join(' | '),
+                Array.from(g.tailoringSOs).join(' | '),
+                Array.from(g.transferOrders).join(' | '),
+                Array.from(g.purchaseOrders).join(' | '),
+                Array.from(g.fabricFulfillMethods).join(' | '),
+                g.pendingFabricSOs.map(p => `${p.orderNo} (${p.methods.join('/')})`).join(' | '),
+                Array.from(g.sameDayAllocatableTailoringSOs).join(' | '),
+                g.fabrics.map(f => `${f.itemName} (Qty:${formatQty(f.qty)}${f.fulfillMethod ? ', ' + f.fulfillMethod : ''})`).join(' ; '),
+                formatQty(g.totalFabricQty),
+                g.garments.map(t => `${t.itemName} (Qty:${formatQty(t.qty)})`).join(' ; '),
+                formatQty(g.totalGarmentQty),
+                g.primaryStatus,
+                g.earliestTrialDate ? formatDateShort(g.earliestTrialDate) : '',
+                g.earliestDeliveryDate ? formatDateShort(g.earliestDeliveryDate) : '',
+                Math.round(g.fabricValue),
+                Math.round(g.tailoringValue),
+                Math.round(g.totalValue)
+            ]);
+
+            const csvLines = [headers, ...rows].map(r => r.map(csvEscape).join(',')).join('\r\n');
+            const blob = new Blob(['\uFEFF' + csvLines], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SmartSheet_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Exported ${filtered.length} rows to CSV`);
+        }
+
+        /* =========================================================================
+           10. FILE UPLOAD & DRAG & DROP
+           ========================================================================= */
+        function handleCSVContent(text, fileName, persist = true) {
+            const parsed = parseCSVText(text);
+            if (!parsed.headers.length || !parsed.data.length) {
+                showToast('CSV appears empty or invalid', 'error');
+                return;
+            }
+            csvHeaders = parsed.headers;
+            rawRows = parsed.data;
+            autoDetectColumnMapping(csvHeaders);
+
+            const badge = document.getElementById('datasetSourceBadge');
+            if (badge) {
+                badge.textContent = fileName;
+                badge.classList.remove('hidden');
+            }
+
+            if (persist) {
+                try {
+                    localStorage.setItem('raw_csv_smartSheet', text);
+                    localStorage.setItem('raw_csv_smartSheet_timestamp', new Date().toISOString());
+                    localStorage.setItem('raw_csv_smartSheet_filename', fileName);
+                } catch (err) {
+                    console.warn('Could not cache raw SmartSheet CSV:', err);
+                }
+            }
+
+            rebuildPivot();
+            showToast(`Loaded ${rawRows.length} rows from ${fileName}`);
+        }
+
+        function handleFileSelection(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => handleCSVContent(e.target.result, file.name);
+            reader.onerror = () => showToast('Failed to read file', 'error');
+            reader.readAsText(file);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.toggle('sidebar-collapsed');
+        }
+
+        function navigateTo(pageId) {
+            const routes = {
+                'index': 'index.html',
+                'tools': 'index.html?panel=tools',
+                'smartNotes': 'smartNotes.html',
+                'allocation': 'allocate.html',
+                'allocate': 'allocate.html',
+                'reports': 'reports.html',
+                'Pending_PO': 'Pending_PO.html',
+                'calendar': 'calendar.html',
+                'target': 'target.html',
+                'smartSheet': 'SmartSheet.html',
+                'notifications': 'notifications.html'
+            };
+            if (routes[pageId]) {
+                document.body.classList.add('page-exit');
+                setTimeout(() => {
+                    window.location.href = routes[pageId];
+                }, 150);
+            }
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+            const dateStr = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
+            const clockEl = document.getElementById('live-clock');
+            const dateEl = document.getElementById('live-date');
+            if (clockEl) clockEl.textContent = timeStr;
+            if (dateEl) dateEl.textContent = dateStr;
+        }
+
+        function loadSyncedData() {
+            const stored = localStorage.getItem('raw_csv_smartSheet');
+            if (stored && typeof stored === 'string' && stored.trim().length > 0) {
+                const fileName = localStorage.getItem('raw_csv_smartSheet_filename') || 'Synced from Reports';
+                handleCSVContent(stored, fileName, false);
+            }
+        }
+
+        function clearSmartSheetData() {
+            if (confirm("Are you sure you want to clear stored SmartSheet data?")) {
+                localStorage.removeItem('raw_csv_smartSheet');
+                localStorage.removeItem('raw_csv_smartSheet_timestamp');
+                localStorage.removeItem('raw_csv_smartSheet_filename');
+                rawRows = [];
+                classifiedRows = [];
+                pivotGroups = [];
+                csvHeaders = [];
+                const badge = document.getElementById('datasetSourceBadge');
+                if (badge) badge.classList.add('hidden');
+                rebuildPivot();
+                showToast('SmartSheet data cleared', 'info');
+            }
+        }
+
+        /* =========================================================================
+           11. EVENT LISTENERS & INITIALIZATION
+           ========================================================================= */
+        document.getElementById('csvFileInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFileSelection(file);
+            e.target.value = '';
+        });
+
+        // Full-page drag & drop CSV support
+        let dragCounter = 0;
+        const dropOverlay = document.getElementById('dropOverlay');
+
+        window.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            dragCounter++;
+            dropOverlay.classList.remove('hidden');
+            dropOverlay.classList.add('flex');
+        });
+
+        window.addEventListener('dragover', (e) => {
+            e.preventDefault();
+        });
+
+        window.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            dragCounter--;
+            if (dragCounter <= 0) {
+                dragCounter = 0;
+                dropOverlay.classList.add('hidden');
+                dropOverlay.classList.remove('flex');
+            }
+        });
+
+        window.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dragCounter = 0;
+            dropOverlay.classList.add('hidden');
+            dropOverlay.classList.remove('flex');
+            const file = e.dataTransfer.files && e.dataTransfer.files[0];
+            if (file) handleFileSelection(file);
+        });
+
+        // Close column menu when clicking outside & Escape key closes drawer/modal
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('colMenuWrapper');
+            const menu = document.getElementById('colMenuDropdown');
+            if (wrapper && menu && !wrapper.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeCustomerDrawer();
+                closeColumnMapperModal();
+            }
+        });
+
+        // Boot application
+        window.addEventListener('DOMContentLoaded', () => {
+            updateClock();
+            setInterval(updateClock, 1000);
+            buildColumnToggleMenu();
+            rebuildPivot();
+            loadSyncedData();
+        });
+    </script>
+</body>
+
+</html>

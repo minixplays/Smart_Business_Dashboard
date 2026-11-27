@@ -430,6 +430,12 @@
                 </svg>
                 <span class="nav-text">Target</span>
             </button>
+            <button class="sidebar-nav-item" onclick="window.location.href='SmartSheet.html'">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                <span class="nav-text">SmartSheet</span>
+            </button>
         </nav>
 
         <!-- Bottom Items -->
@@ -984,6 +990,51 @@
                     </div>
                 </div>
 
+                <!-- SmartSheet Data Card -->
+                <div class="upload-card rounded-[2rem] p-6 flex flex-col gap-4">
+                    <div class="flex items-start justify-between w-full">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z">
+                                    </path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-[#242424]">SmartSheet Data</h3>
+                                <p class="text-xs text-neutral-500 font-medium">Sales Orders, Fabric &amp; Tailoring pairing</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <div class="text-right hidden timestamp-container">
+                                <p class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-0.5">Uploaded</p>
+                                <p class="text-[11px] text-neutral-500 font-semibold timestamp-text"></p>
+                            </div>
+                            <button type="button" onclick="clearSingleReport(event, 'raw_csv_smartSheet', 'dz-smartSheet', 'SmartSheet Data')"
+                                class="purge-btn w-8 h-8 rounded-xl bg-neutral-100/80 hover:bg-rose-50 text-neutral-400 hover:text-rose-600 border border-neutral-200/70 hover:border-rose-200 transition-all flex items-center justify-center cursor-pointer flex-shrink-0 shadow-xs"
+                                title="Clear SmartSheet Data">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="upload-zone rounded-2xl p-6 text-center cursor-pointer flex-grow flex flex-col justify-center items-center gap-3 relative"
+                        id="dz-smartSheet" data-key="raw_csv_smartSheet">
+                        <input type="file" id="fi-smartSheet" accept=".csv,.txt" class="hidden">
+                        <div
+                            class="status-icon w-10 h-10 bg-indigo-50 text-indigo-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-bold text-neutral-700 status-text">Drop SmartSheet CSV</p>
+                        <p class="text-xs text-neutral-400 font-medium">or click to browse</p>
+                    </div>
+                </div>
+
             </div>
         </main>
 
@@ -1153,7 +1204,8 @@
                 'raw_csv_pendingPO',
                 'raw_csv_knockoffMaker',
                 'raw_csv_sizeStocks',
-                'raw_csv_allocation'
+                'raw_csv_allocation',
+                'raw_csv_smartSheet'
             ];
             let completed = 0;
             reportKeys.forEach(key => {
@@ -1187,6 +1239,8 @@
                         localStorage.removeItem('tailoring_orders');
                     } else if (key === 'raw_csv_calendar') {
                         localStorage.removeItem('calendar_orders');
+                    } else if (key === 'raw_csv_smartSheet') {
+                        localStorage.setItem('raw_csv_smartSheet_filename', file.name);
                     }
 
                     showToast(`Successfully saved ${file.name}`, 'success');
@@ -1253,6 +1307,7 @@
                 else if (id === 'dz-knockoffMaker') text.textContent = "Drop Knockoff CSV";
                 else if (id === 'dz-sizeStocks') text.textContent = "Drop Size Stocks CSV";
                 else if (id === 'dz-allocation') text.textContent = "Drop Allocation CSV";
+                else if (id === 'dz-smartSheet') text.textContent = "Drop SmartSheet CSV";
             }
 
             const subtext = zone.querySelector('p:last-child');
@@ -1290,6 +1345,8 @@
                     localStorage.removeItem('tailoring_orders');
                 } else if (key === 'raw_csv_calendar') {
                     localStorage.removeItem('calendar_orders');
+                } else if (key === 'raw_csv_smartSheet') {
+                    localStorage.removeItem('raw_csv_smartSheet_filename');
                 }
 
                 resetSingleZone(zoneId);
@@ -1311,7 +1368,9 @@
                     'raw_csv_pendingPO',
                     'raw_csv_knockoffMaker',
                     'raw_csv_sizeStocks',
-                    'raw_csv_allocation'
+                    'raw_csv_allocation',
+                    'raw_csv_smartSheet',
+                    'raw_csv_smartSheet_filename'
                 ];
 
                 keysToClear.forEach(key => { localStorage.removeItem(key); localStorage.removeItem(key + '_timestamp'); });

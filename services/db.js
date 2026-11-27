@@ -228,6 +228,7 @@ function applyMigrations() {
         ['Pending_PO', 'Pending Purchase Orders', 'Pending_PO.html', 'procurement', 0],
         ['calendar', 'Calendar & Schedule', 'calendar.html', 'productivity', 0],
         ['target', 'Daily Sales Target', 'target.html', 'sales', 0],
+        ['smartSheet', 'SmartSheet Analytics', 'SmartSheet.html', 'analytics', 0],
         ['quotation', 'Quotation Maker', 'quotationMaker.html', 'sales', 0],
         ['global-count', 'Global Stock Count', 'gcMaker.html', 'inventory', 0],
         ['dsrmaker', 'Daily Sales Report (DSR)', 'dsrMaker.html', 'sales', 0],
@@ -275,7 +276,7 @@ function applyMigrations() {
     // Default permissions for Branch Manager
     const managerRole = getSingle('SELECT id FROM roles WHERE role_key = ?', ['branch_manager']);
     if (managerRole && managerRole.id) {
-        const managerApps = ['dashboard', 'tools', 'smartNotes', 'allocation', 'reports', 'Pending_PO', 'calendar', 'target', 'quotation', 'global-count', 'dsrmaker', 'knockoff', 'poMaker', 'tailoring', 'size-stocks', 'notifications'];
+        const managerApps = ['dashboard', 'tools', 'smartNotes', 'allocation', 'reports', 'Pending_PO', 'calendar', 'target', 'quotation', 'global-count', 'dsrmaker', 'knockoff', 'poMaker', 'tailoring', 'size-stocks', 'smartSheet', 'notifications'];
         for (const appId of managerApps) {
             dbInstance.run(
                 `INSERT OR IGNORE INTO role_permissions (role_id, app_id, can_access, can_export, can_edit) VALUES (?, ?, 1, 1, 1);`,
@@ -287,7 +288,7 @@ function applyMigrations() {
     // Default permissions for Store Staff
     const staffRole = getSingle('SELECT id FROM roles WHERE role_key = ?', ['store_staff']);
     if (staffRole && staffRole.id) {
-        const staffApps = ['dashboard', 'tools', 'quotation', 'dsrmaker', 'target', 'calendar', 'smartNotes', 'notifications'];
+        const staffApps = ['dashboard', 'tools', 'quotation', 'dsrmaker', 'target', 'calendar', 'smartNotes', 'smartSheet', 'notifications'];
         for (const appId of staffApps) {
             dbInstance.run(
                 `INSERT OR IGNORE INTO role_permissions (role_id, app_id, can_access, can_export, can_edit) VALUES (?, ?, 1, 0, 1);`,

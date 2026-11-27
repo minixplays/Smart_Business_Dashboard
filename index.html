@@ -1789,6 +1789,12 @@
                 </svg>
                 <span class="nav-text">Target</span>
             </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('smartSheet')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                <span class="nav-text">SmartSheet</span>
+            </button>
         </nav>
 
         <!-- Bottom Items: Access & Roles, Settings, Notifications & Profile -->
@@ -2411,6 +2417,35 @@
                         </div>
                     </a>
 
+                    <!-- SmartSheet — Emerald / Teal -->
+                    <a href="SmartSheet.html" data-app-id="smartSheet" class="tc-card tc-green group no-underline">
+                        <button class="pin-btn" id="pin-tools-smartSheet" onclick="togglePin(event,'smartSheet')"
+                            title="Pin / Unpin">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                            </svg>
+                        </button>
+                        <div class="tc-icon tc-bg-green" style="background:#ECFDF5;">
+                            <svg class="w-6 h-6" style="color:#059669;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                        </div>
+                        <div class="tc-body">
+                            <div class="tc-title" style="color:#059669;">SmartSheet</div>
+                            <div class="tc-desc">Sales orders, fabric &amp; tailoring pairing pivot.</div>
+                        </div>
+                        <div class="tc-arrow">
+                            <svg class="w-3.5 h-3.5" style="color:#059669;" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                    d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </div>
+                    </a>
+
                 </div>
 
 
@@ -2974,7 +3009,7 @@
         const PINNED_STORAGE_KEY = 'pinned_apps_v2';
 
         // All app IDs that can be pinned/unpinned
-        const ALL_APP_IDS = ['quotation', 'global-count', 'dsrmaker', 'knockoff', 'unconfirmed', 'poMaker', 'tailoring', 'size-stocks', 'allocation', 'smartNotes'];
+        const ALL_APP_IDS = ['quotation', 'global-count', 'dsrmaker', 'knockoff', 'unconfirmed', 'poMaker', 'tailoring', 'size-stocks', 'allocation', 'smartNotes', 'smartSheet'];
 
         // SVG icon paths for each app
         const APP_ICONS = {
@@ -2988,6 +3023,7 @@
             'size-stocks': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 6h18M3 14h18M3 18h18"/>`,
             'allocation': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>`,
             'smartNotes': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>`,
+            'smartSheet': `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>`
         };
 
         const APP_META = {
@@ -3001,6 +3037,7 @@
             'size-stocks': { label: 'Size Stocks', desc: 'Pivot stock report by size & site.', nav: 'size-stocks', bg: 'bg-white border border-neutral-200', accentColor: '#0891B2', iconColor: 'text-[#0891B2]', iconBg: 'bg-[#CFFAFE] border border-cyan-100', descColor: 'text-neutral-400' },
             'allocation': { label: 'Allocation Report', desc: 'Sales order allocated items.', nav: 'allocation', bg: 'bg-white border border-neutral-200', accentColor: '#D97706', iconColor: 'text-[#D97706]', iconBg: 'bg-[#FEF3C7] border border-amber-100', descColor: 'text-neutral-400' },
             'smartNotes': { label: 'Smart Notes', desc: 'Categorized business notes & reminders.', nav: 'smartNotes', bg: 'bg-white border border-neutral-200', accentColor: '#4F46E5', iconColor: 'text-[#4F46E5]', iconBg: 'bg-[#EEF2FF] border border-indigo-100', descColor: 'text-neutral-400' },
+            'smartSheet': { label: 'SmartSheet', desc: 'Fabric & tailoring pairing pivot.', nav: 'smartSheet', bg: 'bg-white border border-neutral-200', accentColor: '#059669', iconColor: 'text-[#059669]', iconBg: 'bg-[#ECFDF5] border border-green-100', descColor: 'text-neutral-400' }
         };
 
         // ---- Storage helpers ----
@@ -3555,7 +3592,8 @@
                 'reports': 'reports.html',
                 'Pending_PO': 'Pending_PO.html',
                 'target': 'target.html',
-                'notifications': 'notifications.html'
+                'notifications': 'notifications.html',
+                'smartSheet': 'SmartSheet.html'
             };
 
             if (routes[pageId]) {
@@ -3831,7 +3869,9 @@
                 'raw_csv_poMaker',
                 'raw_csv_pendingPO',
                 'raw_csv_knockoffMaker',
-                'raw_csv_sizeStocks'
+                'raw_csv_sizeStocks',
+                'raw_csv_allocation',
+                'raw_csv_smartSheet'
             ];
 
             let uploadedCount = 0;
@@ -3878,7 +3918,9 @@
                     'raw_csv_poMaker',
                     'raw_csv_pendingPO',
                     'raw_csv_knockoffMaker',
-                    'raw_csv_sizeStocks'
+                    'raw_csv_sizeStocks',
+                    'raw_csv_allocation',
+                    'raw_csv_smartSheet'
                 ];
                 let completed = 0;
                 reportKeys.forEach(key => {

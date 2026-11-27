@@ -27,7 +27,8 @@
         'reports.html': 'reports',
         'Pending_PO.html': 'Pending_PO',
         'target.html': 'target',
-        'notifications.html': 'notifications'
+        'notifications.html': 'notifications',
+        'SmartSheet.html': 'smartSheet'
     };
 
     function getCurrentPageKey() {
