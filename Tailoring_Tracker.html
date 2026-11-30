@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="assets/theme.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
+    <script src="assets/tailoringParser.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
@@ -733,37 +735,9 @@
         let orderToRemove = null;
 
         function getCustomerLookupFromPO() {
-            const poCSV = localStorage.getItem('raw_csv_poMaker');
-            if (!poCSV) return {};
-
-            const customerMap = {};
-            try {
-                const lines = poCSV.split(/\r?\n/);
-                if (lines.length < 2) return {};
-
-                const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-                const headersLower = headers.map(h => h.toLowerCase());
-
-                const soIdx = headersLower.findIndex(h => h.includes('sale order') || h.includes('order no') || h.includes('order num') || h === 'so');
-                const custIdx = headersLower.findIndex(h => h.includes('customer name') || h.includes('customer') || h === 'client');
-
-                if (soIdx === -1 || custIdx === -1) return {};
-
-                for (let i = 1; i < lines.length; i++) {
-                    if (!lines[i].trim()) continue;
-                    const row = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-                    const clean = (val) => val ? val.trim().replace(/"/g, '') : '';
-                    const saleOrder = clean(row[soIdx]).toLowerCase();
-                    const customerName = clean(row[custIdx]);
-
-                    if (saleOrder && customerName && !customerMap[saleOrder]) {
-                        customerMap[saleOrder] = customerName;
-                    }
-                }
-            } catch (e) {
-                console.error("Error building PO customer lookup: ", e);
-            }
-            return customerMap;
+            return (window.TailoringCSVParser && typeof window.TailoringCSVParser.getCustomerLookupFromPO === 'function')
+                ? window.TailoringCSVParser.getCustomerLookupFromPO()
+                : {};
         }
 
         function loadTailoringOrders() {
@@ -774,7 +748,7 @@
 
                 if (rawSync && !saved) {
                     document.getElementById('sync-status').textContent = 'Processing synced reports data...';
-                    processCSV(rawSync);
+                    processCSV(rawSync, false);
                     return;
                 }
 
@@ -800,6 +774,10 @@
         function clearTailoringData() {
             if (confirm("Are you sure you want to clear all tailoring data?")) {
                 localStorage.removeItem('tailoring_orders');
+                localStorage.removeItem('raw_csv_tailoring');
+                localStorage.removeItem('raw_csv_tailoring_timestamp');
+                const uploadInput = document.getElementById('csv-upload');
+                if (uploadInput) uploadInput.value = '';
                 trials = [];
                 deliveries = [];
                 renderLists();
@@ -872,69 +850,25 @@
             const file = e.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (event) => processCSV(event.target.result);
+            reader.onload = (event) => {
+                const csvText = event.target.result;
+                try {
+                    localStorage.setItem('raw_csv_tailoring', csvText);
+                    localStorage.setItem('raw_csv_tailoring_timestamp', new Date().toISOString());
+                } catch (err) {
+                    console.warn('Could not cache raw tailoring CSV:', err);
+                }
+                processCSV(csvText);
+            };
             reader.readAsText(file);
         });
 
         function processCSV(csvText) {
-            const lines = csvText.split(/\r?\n/);
-            if (lines.length < 2) return;
+            const processedOrders = (window.TailoringCSVParser && typeof window.TailoringCSVParser.parseTailoringCSV === 'function')
+                ? window.TailoringCSVParser.parseTailoringCSV(csvText)
+                : [];
+            if (!processedOrders.length && (!csvText || csvText.split(/\r?\n/).length < 2)) return;
 
-            const customerLookup = getCustomerLookupFromPO();
-
-            const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, ''));
-            const headersLower = headers.map(h => h.toLowerCase());
-            const idx = {
-                orderNo: headers.indexOf('Order No'),
-                woNo: headersLower.findIndex(h => h === 'wo no' || h === 'work order no' || h === 'work order' || h === 'wo number'),
-                woOrderStatus: headersLower.indexOf('wo order status'),
-                status: headers.indexOf('Wo Status'),
-                deliveryDate: headers.indexOf('Delivery Date'),
-                bookedDate: headers.indexOf('Booked Date'),
-                trailDate: headers.indexOf('Trail Date'),
-                product: headers.indexOf('Product'),
-                qty: headers.indexOf('Qty'),
-                customerName: headersLower.findIndex(h => h.includes('customer name') || h.includes('customer') || h.includes('client name')),
-                orderKind: headersLower.findIndex(h => h.includes('order kind') || h === 'order type')
-            };
-
-            const ordersMap = {};
-
-            for (let i = 1; i < lines.length; i++) {
-                if (!lines[i].trim()) continue;
-                const row = lines[i].split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-                const clean = (val) => val ? val.trim().replace(/"/g, '') : '';
-
-                const woStatus = clean(row[idx.status]);
-                // Ignore CLOSED entries strictly
-                if (woStatus === 'CLOSED' || woStatus === 'C') continue;
-
-                const orderNo = clean(row[idx.orderNo]) || 'NO-ID';
-                const directCustomer = idx.customerName > -1 ? clean(row[idx.customerName]) : '';
-                const customerName = directCustomer || customerLookup[orderNo.toLowerCase()] || '';
-
-                if (!ordersMap[orderNo]) {
-                    ordersMap[orderNo] = {
-                        orderNo: orderNo,
-                        customerName: customerName,
-                        status: woStatus,
-                        bookedDate: clean(row[idx.bookedDate]),
-                        trailDate: clean(row[idx.trailDate]),
-                        deliveryDate: clean(row[idx.deliveryDate]),
-                        items: []
-                    };
-                }
-
-                ordersMap[orderNo].items.push({
-                    product: clean(row[idx.product]),
-                    qty: clean(row[idx.qty]) || '1',
-                    woNo: idx.woNo > -1 ? clean(row[idx.woNo]) : '',
-                    woOrderStatus: idx.woOrderStatus > -1 ? clean(row[idx.woOrderStatus]) : '',
-                    orderKind: idx.orderKind > -1 ? clean(row[idx.orderKind]) : ''
-                });
-            }
-
-            const processedOrders = Object.values(ordersMap);
             trials = processedOrders.filter(o => o.trailDate && o.trailDate !== 'null');
             deliveries = processedOrders.filter(o => o.deliveryDate && o.deliveryDate !== 'null');
 

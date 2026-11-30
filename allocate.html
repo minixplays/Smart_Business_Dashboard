@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="assets/theme.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -415,6 +416,12 @@
                 </svg>
                 <span class="nav-text">Target</span>
             </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('smartSheet')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                <span class="nav-text">SmartSheet</span>
+            </button>
         </nav>
 
         <!-- Bottom Items -->
@@ -813,6 +820,8 @@
                     window.location.href = 'index.html?panel=tools';
                 } else if (pageId === 'reports') {
                     window.location.href = 'reports.html';
+                } else if (pageId === 'smartSheet') {
+                    window.location.href = 'SmartSheet.html';
                 } else {
                     window.location.href = pageId + '.html';
                 }
@@ -1011,6 +1020,13 @@
             updateRemarksCount();
         }
 
+        function getDefaultSiteValue() {
+            const siteSelect = document.getElementById('siteFilter');
+            if (!siteSelect) return 'ALL';
+            const firstSiteOpt = Array.from(siteSelect.options).find(opt => opt.value && opt.value !== 'ALL');
+            return firstSiteOpt ? firstSiteOpt.value : 'ALL';
+        }
+
         function populateFilterDropdowns() {
             // Site filter
             const siteSelect = document.getElementById('siteFilter');
@@ -1022,6 +1038,11 @@
                 opt.innerText = s.toUpperCase();
                 siteSelect.appendChild(opt);
             });
+
+            // Default to the first site to reduce initial DOM/buffer load
+            if (sites.length > 0) {
+                siteSelect.value = sites[0];
+            }
 
             // Location filter
             const locSelect = document.getElementById('locationFilter');
@@ -1067,7 +1088,7 @@
         }
 
         function resetFilters() {
-            document.getElementById('siteFilter').value = 'ALL';
+            document.getElementById('siteFilter').value = getDefaultSiteValue();
             document.getElementById('locationFilter').value = 'ALL';
             document.getElementById('tableSearch').value = '';
             const topSearch = document.getElementById('topNavSearch');
