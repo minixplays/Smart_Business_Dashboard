@@ -19,6 +19,7 @@
         }
     </script>
     <script src="assets/theme.js"></script>
+    <script src="assets/iam.js"></script>
 
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
@@ -170,9 +171,9 @@
                 <svg class="w-3.5 h-3.5 text-emerald-400" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                 </svg>
-                <span>Local SQL Protected &bull; Role Scoped</span>
+                <span>IAM Protected &bull; Role Scoped</span>
             </div>
-            <span class="text-[10px] text-neutral-500 mt-1">Default administrator: <strong class="text-neutral-400">admin</strong></span>
+            <span class="text-[10px] text-neutral-500 mt-1">Default administrator: <strong class="text-neutral-400">admin</strong> &bull; Password: <strong class="text-neutral-400">Admin@12345</strong></span>
         </div>
     </div>
 
@@ -223,8 +224,9 @@
             btnSpinner.classList.remove('hidden');
 
             try {
-                if (window.desktopAPI && typeof window.desktopAPI.login === 'function') {
-                    const res = await window.desktopAPI.login(username, password);
+                const api = window.desktopAPI || window.WebIAM;
+                if (api && typeof api.login === 'function') {
+                    const res = await api.login(username, password);
                     if (res && res.success) {
                         showAlert('Authentication successful. Redirecting...', false);
                         // Save session token locally for page persistence
@@ -240,7 +242,7 @@
                         showAlert((res && res.message) ? res.message : 'Invalid username or password.');
                     }
                 } else {
-                    showAlert('Desktop IAM service not detected. Running in offline sandbox.');
+                    showAlert('Authentication service initializing. Please try again.');
                 }
             } catch (err) {
                 showAlert('Error during authentication: ' + err.message);
@@ -254,9 +256,10 @@
         // On document load, check if existing session is already active
         document.addEventListener('DOMContentLoaded', async () => {
             const savedToken = localStorage.getItem('smart_dash_session_token');
-            if (savedToken && window.desktopAPI && typeof window.desktopAPI.validateSession === 'function') {
+            const api = window.desktopAPI || window.WebIAM;
+            if (savedToken && api && typeof api.validateSession === 'function') {
                 try {
-                    const validContext = await window.desktopAPI.validateSession(savedToken);
+                    const validContext = await api.validateSession(savedToken);
                     if (validContext && validContext.user) {
                         localStorage.setItem('smart_dash_active_user', JSON.stringify(validContext.user));
                         localStorage.setItem('smart_dash_permissions', JSON.stringify(validContext.permissions));

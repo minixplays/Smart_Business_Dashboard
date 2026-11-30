@@ -10,6 +10,10 @@
     const ACTIVE_USER_KEY = 'smart_dash_active_user';
     const PERMISSIONS_KEY = 'smart_dash_permissions';
 
+    const WEB_USERS_KEY = 'smart_dash_web_users';
+    const WEB_ROLES_KEY = 'smart_dash_web_roles';
+    const WEB_SESSIONS_KEY = 'smart_dash_web_sessions';
+
     // Map page filenames to app_id keys in apps_registry
     const PAGE_APP_MAP = {
         'index.html': 'dashboard',
@@ -30,6 +34,299 @@
         'notifications.html': 'notifications',
         'SmartSheet.html': 'smartSheet'
     };
+
+    const DEFAULT_APPS = [
+        { appId: 'dashboard', displayName: 'Dashboard Overview', entryFile: 'index.html', category: 'core' },
+        { appId: 'tools', displayName: 'Tools Directory', entryFile: 'index.html?panel=tools', category: 'core' },
+        { appId: 'smartNotes', displayName: 'Smart Notes', entryFile: 'smartNotes.html', category: 'productivity' },
+        { appId: 'allocation', displayName: 'Stock Allocation', entryFile: 'allocate.html', category: 'inventory' },
+        { appId: 'reports', displayName: 'Reports & Data Sync', entryFile: 'reports.html', category: 'analytics' },
+        { appId: 'Pending_PO', displayName: 'Pending Purchase Orders', entryFile: 'Pending_PO.html', category: 'procurement' },
+        { appId: 'calendar', displayName: 'Calendar & Schedule', entryFile: 'calendar.html', category: 'productivity' },
+        { appId: 'target', displayName: 'Daily Sales Target', entryFile: 'target.html', category: 'sales' },
+        { appId: 'smartSheet', displayName: 'SmartSheet Analytics', entryFile: 'SmartSheet.html', category: 'analytics' },
+        { appId: 'quotation', displayName: 'Quotation Maker', entryFile: 'quotationMaker.html', category: 'sales' },
+        { appId: 'global-count', displayName: 'Global Stock Count', entryFile: 'gcMaker.html', category: 'inventory' },
+        { appId: 'dsrmaker', displayName: 'Daily Sales Report (DSR)', entryFile: 'dsrMaker.html', category: 'sales' },
+        { appId: 'knockoff', displayName: 'Knockoff Maker', entryFile: 'knockoffMaker.html', category: 'finance' },
+        { appId: 'unconfirmed', displayName: 'Unconfirmed Stock', entryFile: 'unconfirmedStock.html', category: 'inventory' },
+        { appId: 'poMaker', displayName: 'PO / DO Lookup', entryFile: 'poMaker.html', category: 'procurement' },
+        { appId: 'tailoring', displayName: 'Tailoring Tracker', entryFile: 'Tailoring_Tracker.html', category: 'operations' },
+        { appId: 'size-stocks', displayName: 'Size Stock Matrix', entryFile: 'size_stocks.html', category: 'inventory' },
+        { appId: 'notifications', displayName: 'Notification Center', entryFile: 'notifications.html', category: 'core' },
+        { appId: 'iam_console', displayName: 'Access & Role Management', entryFile: 'index.html?panel=iam', category: 'admin', isAdminOnly: true }
+    ];
+
+    function initWebStorage() {
+        if (!localStorage.getItem(WEB_ROLES_KEY)) {
+            const initialRoles = [
+                {
+                    id: 1,
+                    role_key: 'super_admin',
+                    role_name: 'Super Administrator',
+                    description: 'Full unrestricted control over all apps, user accounts, and system permissions.',
+                    is_system_role: 1,
+                    permissions: DEFAULT_APPS.reduce((acc, app) => {
+                        acc[app.appId] = { canAccess: true, canExport: true, canEdit: true };
+                        return acc;
+                    }, {})
+                },
+                {
+                    id: 2,
+                    role_key: 'branch_manager',
+                    role_name: 'Branch Manager',
+                    description: 'Operational manager access to sales, reports, allocations, and stock.',
+                    is_system_role: 0,
+                    permissions: DEFAULT_APPS.reduce((acc, app) => {
+                        acc[app.appId] = { canAccess: app.appId !== 'iam_console', canExport: true, canEdit: true };
+                        return acc;
+                    }, {})
+                },
+                {
+                    id: 3,
+                    role_key: 'store_staff',
+                    role_name: 'Store Staff',
+                    description: 'Standard sales associate with limited access to customer quotations and daily targets.',
+                    is_system_role: 0,
+                    permissions: DEFAULT_APPS.reduce((acc, app) => {
+                        const can = ['dashboard', 'tools', 'quotation', 'target', 'smartNotes'].includes(app.appId);
+                        acc[app.appId] = { canAccess: can, canExport: can, canEdit: can };
+                        return acc;
+                    }, {})
+                }
+            ];
+            localStorage.setItem(WEB_ROLES_KEY, JSON.stringify(initialRoles));
+        }
+
+        if (!localStorage.getItem(WEB_USERS_KEY)) {
+            const initialUsers = [
+                {
+                    id: 1,
+                    username: 'admin',
+                    full_name: 'Administrator',
+                    email: 'admin@smartdashboard.local',
+                    password: 'Admin@12345',
+                    role_id: 1,
+                    role_key: 'super_admin',
+                    role_name: 'Super Administrator',
+                    is_active: 1,
+                    must_change_password: 0,
+                    last_login_at: null,
+                    created_at: new Date().toISOString()
+                }
+            ];
+            localStorage.setItem(WEB_USERS_KEY, JSON.stringify(initialUsers));
+        }
+
+        if (!localStorage.getItem(WEB_SESSIONS_KEY)) {
+            localStorage.setItem(WEB_SESSIONS_KEY, JSON.stringify({}));
+        }
+    }
+
+    /**
+     * Web Client-Side IAM Engine (Polyfills desktopAPI when running in browser)
+     */
+    const WebIAM = {
+        isElectron: false,
+
+        async login(usernameOrEmail, password) {
+            initWebStorage();
+            if (!usernameOrEmail || !password) {
+                return { success: false, message: 'Username and password are required' };
+            }
+
+            const cleanId = String(usernameOrEmail).trim().toLowerCase();
+            const users = JSON.parse(localStorage.getItem(WEB_USERS_KEY) || '[]');
+            const user = users.find(u => 
+                (u.username && u.username.toLowerCase() === cleanId) || 
+                (u.email && u.email.toLowerCase() === cleanId)
+            );
+
+            if (!user || !user.is_active) {
+                return { success: false, message: 'Invalid credentials or inactive account' };
+            }
+
+            if (user.password !== password) {
+                return { success: false, message: 'Invalid credentials' };
+            }
+
+            // Generate session token
+            const sessionToken = 'web_' + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+            const sessions = JSON.parse(localStorage.getItem(WEB_SESSIONS_KEY) || '{}');
+            const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+            sessions[sessionToken] = {
+                userId: user.id,
+                expiresAt: expiresAt
+            };
+            localStorage.setItem(WEB_SESSIONS_KEY, JSON.stringify(sessions));
+
+            // Update user last login
+            user.last_login_at = new Date().toISOString();
+            localStorage.setItem(WEB_USERS_KEY, JSON.stringify(users));
+
+            // Get permissions
+            const roles = JSON.parse(localStorage.getItem(WEB_ROLES_KEY) || '[]');
+            const role = roles.find(r => r.id === user.role_id) || roles[0];
+            const permissions = (role && role.permissions) ? role.permissions : {};
+
+            return {
+                success: true,
+                sessionToken: sessionToken,
+                user: {
+                    id: user.id,
+                    username: user.username,
+                    fullName: user.full_name,
+                    email: user.email,
+                    roleKey: user.role_key || (role ? role.role_key : 'super_admin'),
+                    roleName: user.role_name || (role ? role.role_name : 'Super Administrator'),
+                    mustChangePassword: !!user.must_change_password
+                },
+                permissions: permissions
+            };
+        },
+
+        async validateSession(sessionToken) {
+            if (!sessionToken) return null;
+            initWebStorage();
+
+            const sessions = JSON.parse(localStorage.getItem(WEB_SESSIONS_KEY) || '{}');
+            const session = sessions[sessionToken];
+            if (!session || new Date(session.expiresAt) <= new Date()) {
+                // If token exists in localStorage as saved active session, keep it valid
+                const cachedUser = JSON.parse(localStorage.getItem(ACTIVE_USER_KEY) || 'null');
+                const cachedPerms = JSON.parse(localStorage.getItem(PERMISSIONS_KEY) || 'null');
+                if (cachedUser) {
+                    return { user: cachedUser, permissions: cachedPerms };
+                }
+                return null;
+            }
+
+            const users = JSON.parse(localStorage.getItem(WEB_USERS_KEY) || '[]');
+            const user = users.find(u => u.id === session.userId && u.is_active);
+            if (!user) return null;
+
+            const roles = JSON.parse(localStorage.getItem(WEB_ROLES_KEY) || '[]');
+            const role = roles.find(r => r.id === user.role_id) || roles[0];
+            const permissions = (role && role.permissions) ? role.permissions : {};
+
+            return {
+                user: {
+                    id: user.id,
+                    username: user.username,
+                    fullName: user.full_name,
+                    email: user.email,
+                    roleKey: user.role_key || (role ? role.role_key : 'super_admin'),
+                    roleName: user.role_name || (role ? role.role_name : 'Super Administrator'),
+                    mustChangePassword: !!user.must_change_password
+                },
+                permissions: permissions
+            };
+        },
+
+        async logout(sessionToken) {
+            initWebStorage();
+            if (sessionToken) {
+                const sessions = JSON.parse(localStorage.getItem(WEB_SESSIONS_KEY) || '{}');
+                delete sessions[sessionToken];
+                localStorage.setItem(WEB_SESSIONS_KEY, JSON.stringify(sessions));
+            }
+            return { success: true };
+        },
+
+        async getUsers() {
+            initWebStorage();
+            const users = JSON.parse(localStorage.getItem(WEB_USERS_KEY) || '[]');
+            return users.map(u => ({
+                id: u.id,
+                username: u.username,
+                full_name: u.full_name,
+                email: u.email,
+                role_id: u.role_id,
+                role_key: u.role_key,
+                role_name: u.role_name,
+                is_active: u.is_active,
+                last_login_at: u.last_login_at,
+                created_at: u.created_at
+            }));
+        },
+
+        async createUser(token, userData) {
+            initWebStorage();
+            const users = JSON.parse(localStorage.getItem(WEB_USERS_KEY) || '[]');
+            const roles = JSON.parse(localStorage.getItem(WEB_ROLES_KEY) || '[]');
+            const role = roles.find(r => r.id === parseInt(userData.roleId, 10)) || roles[0];
+
+            if (users.some(u => u.username.toLowerCase() === userData.username.trim().toLowerCase())) {
+                return { success: false, message: 'Username already exists' };
+            }
+
+            const newUser = {
+                id: users.length ? Math.max(...users.map(u => u.id)) + 1 : 1,
+                username: userData.username.trim(),
+                full_name: userData.fullName.trim(),
+                email: (userData.email || '').trim(),
+                password: userData.password || 'User@12345',
+                role_id: role ? role.id : 1,
+                role_key: role ? role.role_key : 'store_staff',
+                role_name: role ? role.role_name : 'Store Staff',
+                is_active: 1,
+                must_change_password: 0,
+                last_login_at: null,
+                created_at: new Date().toISOString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem(WEB_USERS_KEY, JSON.stringify(users));
+            return { success: true, user: newUser };
+        },
+
+        async getRoles() {
+            initWebStorage();
+            const roles = JSON.parse(localStorage.getItem(WEB_ROLES_KEY) || '[]');
+            return {
+                roles: roles.map(r => ({
+                    id: r.id,
+                    role_key: r.role_key,
+                    role_name: r.role_name,
+                    description: r.description,
+                    is_system_role: r.is_system_role,
+                    permissions: r.permissions || {}
+                })),
+                apps: DEFAULT_APPS
+            };
+        },
+
+        async saveRole(token, roleData) {
+            initWebStorage();
+            const roles = JSON.parse(localStorage.getItem(WEB_ROLES_KEY) || '[]');
+            const existing = roles.find(r => r.id === roleData.roleId || r.role_key === roleData.roleKey);
+            if (existing) {
+                if (roleData.roleName) existing.role_name = roleData.roleName;
+                if (roleData.description) existing.description = roleData.description;
+                if (roleData.permissions) existing.permissions = { ...existing.permissions, ...roleData.permissions };
+            } else {
+                roles.push({
+                    id: roles.length ? Math.max(...roles.map(r => r.id)) + 1 : 1,
+                    role_key: roleData.roleKey,
+                    role_name: roleData.roleName,
+                    description: roleData.description || '',
+                    is_system_role: 0,
+                    permissions: roleData.permissions || {}
+                });
+            }
+            localStorage.setItem(WEB_ROLES_KEY, JSON.stringify(roles));
+            return { success: true };
+        },
+
+        isFirstLoad: () => Promise.resolve(sessionStorage.getItem('app_session_loaded') !== 'true'),
+        markLoaded: () => { sessionStorage.setItem('app_session_loaded', 'true'); }
+    };
+
+    window.WebIAM = WebIAM;
+    if (!window.desktopAPI) {
+        window.desktopAPI = WebIAM;
+    }
 
     function getCurrentPageKey() {
         const path = window.location.pathname;
@@ -84,6 +381,12 @@
 
                 // Valid session verified
                 sessionStorage.removeItem('iam_redirect_count');
+
+                // If active session is valid and currently on login.html, redirect to dashboard
+                if (isLoginPage) {
+                    window.location.href = 'index.html';
+                    return;
+                }
 
                 // Update cached user & permissions
                 localStorage.setItem(ACTIVE_USER_KEY, JSON.stringify(sessionContext.user));
