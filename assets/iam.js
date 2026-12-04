@@ -32,7 +32,8 @@
         'Pending_PO.html': 'Pending_PO',
         'target.html': 'target',
         'notifications.html': 'notifications',
-        'SmartSheet.html': 'smartSheet'
+        'SmartSheet.html': 'smartSheet',
+        'cashCollections.html': 'cashCollections'
     };
 
     const DEFAULT_APPS = [
@@ -45,6 +46,7 @@
         { app_id: 'calendar', appId: 'calendar', display_name: 'Calendar & Schedule', displayName: 'Calendar & Schedule', entry_file: 'calendar.html', entryFile: 'calendar.html', category: 'productivity', is_admin_only: 0 },
         { app_id: 'target', appId: 'target', display_name: 'Daily Sales Target', displayName: 'Daily Sales Target', entry_file: 'target.html', entryFile: 'target.html', category: 'sales', is_admin_only: 0 },
         { app_id: 'smartSheet', appId: 'smartSheet', display_name: 'SmartSheet Analytics', displayName: 'SmartSheet Analytics', entry_file: 'SmartSheet.html', entryFile: 'SmartSheet.html', category: 'analytics', is_admin_only: 0 },
+        { app_id: 'cashCollections', appId: 'cashCollections', display_name: 'Cash Collections Ledger', displayName: 'Cash Collections Ledger', entry_file: 'cashCollections.html', entryFile: 'cashCollections.html', category: 'finance', is_admin_only: 0 },
         { app_id: 'quotation', appId: 'quotation', display_name: 'Quotation Maker', displayName: 'Quotation Maker', entry_file: 'quotationMaker.html', entryFile: 'quotationMaker.html', category: 'sales', is_admin_only: 0 },
         { app_id: 'global-count', appId: 'global-count', display_name: 'Global Stock Count', displayName: 'Global Stock Count', entry_file: 'gcMaker.html', entryFile: 'gcMaker.html', category: 'inventory', is_admin_only: 0 },
         { app_id: 'dsrmaker', appId: 'dsrmaker', display_name: 'Daily Sales Report (DSR)', displayName: 'Daily Sales Report (DSR)', entry_file: 'dsrMaker.html', entryFile: 'dsrMaker.html', category: 'sales', is_admin_only: 0 },
@@ -116,6 +118,12 @@
                     if (!r.roleName && r.role_name) { r.roleName = r.role_name; rolesUpdated = true; }
                     if (!r.roleKey && r.role_key) { r.roleKey = r.role_key; rolesUpdated = true; }
                     if (r.isSystemRole === undefined) { r.isSystemRole = !!r.is_system_role; rolesUpdated = true; }
+                    if (r.permissions && (r.roleKey === 'super_admin' || r.roleKey === 'branch_manager')) {
+                        if (!r.permissions.cashCollections) {
+                            r.permissions.cashCollections = { canAccess: true, canExport: true, canEdit: true };
+                            rolesUpdated = true;
+                        }
+                    }
                 });
                 if (rolesUpdated) {
                     localStorage.setItem(WEB_ROLES_KEY, JSON.stringify(storedRoles));

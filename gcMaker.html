@@ -15,9 +15,10 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <script>
         if (typeof XLSX === 'undefined') {
-            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>');
+            document.write('\x3Cscript src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">\x3C\/script>');
         }
     </script>
+    <script src="assets/excelUpload.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
 
@@ -342,6 +343,12 @@
                 </svg>
                 <span class="nav-text">Tools</span>
             </button>
+            <button class="sidebar-nav-item" onclick="navigateTo('smartNotes')">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <span class="nav-text">Smart Notes</span>
+            </button>
             <button class="sidebar-nav-item" onclick="navigateTo('reports')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
@@ -436,7 +443,7 @@
             <!-- Right: Upload Stock CSV, Clock & Action Buttons -->
             <div class="flex items-center gap-2.5">
                 <!-- Dropzone Pill Button -->
-                <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleFileSelect(event)">
+                <input type="file" id="csvFileInput" accept=".csv,.xlsx,.xls" class="hidden" onchange="handleFileSelect(event)">
                 <label for="csvFileInput" id="dropZone"
                     class="upload-zone flex items-center justify-center px-4 py-2 rounded-full bg-[#f4c74a] hover:bg-[#e5be4f] text-[#1a1a1a] cursor-pointer transition text-xs font-bold shadow-xs gap-2 flex-shrink-0" title="Upload Stock CSV">
                     <svg class="w-4 h-4 text-[#1a1a1a]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -494,15 +501,28 @@
                     <p class="text-neutral-500 font-medium text-sm sm:text-base">Stock Reconciliation Tool</p>
                 </div>
 
-                <div class="flex items-center gap-4 bg-white px-5 py-3 rounded-2xl shadow-sm border border-neutral-100">
-                    <div class="flex flex-col text-right">
-                        <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Site / Store
-                            Filter</span>
-                        <div class="flex items-center gap-2 mt-0.5">
-                            <select id="siteFilter" onchange="applyFilter()"
-                                class="bg-transparent border-none p-0 text-sm sm:text-base font-bold text-[#292929] cursor-pointer focus:ring-0 appearance-none pr-6">
-                                <option value="ALL">ALL SITES</option>
-                            </select>
+                <div class="flex flex-col items-start md:items-end gap-2">
+                    <div class="flex items-center gap-1.5 bg-white border border-neutral-100 px-3.5 py-1.5 rounded-xl shadow-sm">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-400">Qty Scale:</span>
+                        <select id="qtyScaleSelect" onchange="reapplyGcQtyScale()" class="bg-transparent text-xs font-bold text-[#292929] focus:outline-none cursor-pointer">
+                            <option value="auto" selected>Auto</option>
+                            <option value="1">1x (Raw)</option>
+                            <option value="100">100x</option>
+                            <option value="1000">1000x</option>
+                        </select>
+                        <span id="qtyScaleActiveBadge" class="hidden px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold whitespace-nowrap">Auto x100</span>
+                    </div>
+
+                    <div class="flex items-center gap-4 bg-white px-5 py-3 rounded-2xl shadow-sm border border-neutral-100">
+                        <div class="flex flex-col text-right">
+                            <span class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Site / Store
+                                Filter</span>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <select id="siteFilter" onchange="applyFilter()"
+                                    class="bg-transparent border-none p-0 text-sm sm:text-base font-bold text-[#292929] cursor-pointer focus:ring-0 appearance-none pr-6">
+                                    <option value="ALL">ALL SITES</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -899,7 +919,7 @@
 
             document.getElementById('uploadText').innerText = `Processing ${file.name}...`;
 
-            Papa.parse(file, {
+            window.ExcelUploadHelper.parseWithPapa(file, {
                 header: true,
                 skipEmptyLines: true,
                 transformHeader: function (h) { return h.trim().toLowerCase(); },
@@ -909,7 +929,7 @@
                 },
                 error: function (err) {
                     console.error("Error parsing CSV: ", err);
-                    alert("Error parsing CSV file. Please check the format.");
+                    alert("Error parsing file. Please check the format.");
                     document.getElementById('uploadText').innerText = "Upload Stock CSV";
                 }
             });
@@ -942,6 +962,7 @@
 
             aggregatedData = {};
             sites.clear();
+            const scaleSamples = [];
 
             // O(n) pass
             for (let i = 0; i < data.length; i++) {
@@ -955,10 +976,16 @@
 
                 const site = (row[keys.site] || 'UNKNOWN').trim().toUpperCase();
                 const category = (row[keys.category] || 'UNKNOWN').trim().toUpperCase();
-                const qtyStr = String(row[keys.qty] || '0').replace(/,/g, '');
-                const qty = parseFloat(qtyStr) || 0;
+                const parsedQty = window.QtyScaleHelper
+                    ? window.QtyScaleHelper.parseQtyNumber(row[keys.qty])
+                    : { hasExplicitQty: String(row[keys.qty] || '').trim() !== '', rawQty: parseFloat(String(row[keys.qty] || '0').replace(/,/g, '')) || 0 };
+                const qty = parsedQty.hasExplicitQty ? parsedQty.rawQty : 0;
 
                 if (site === '' || category === '') continue;
+
+                if (parsedQty.hasExplicitQty && qty > 0) {
+                    scaleSamples.push({ rawQty: qty, hasExplicitQty: true, isPiece: false });
+                }
 
                 sites.add(site);
                 const uniqueKey = `${site}__|__${category}`;
@@ -969,6 +996,7 @@
                         site: site,
                         category: category,
                         itemSer: itemSerDesc,
+                        rawSystemQty: 0,
                         systemQty: 0,
                         physicalQty: null,
                         advStock: null,
@@ -978,8 +1006,12 @@
                         remarks: ""
                     };
                 }
+                aggregatedData[uniqueKey].rawSystemQty += qty;
                 aggregatedData[uniqueKey].systemQty += qty;
             }
+
+            window._gcScaleSamples = scaleSamples;
+            applyGcQtyScale(false);
 
             populateSiteDropdown();
             
@@ -1006,6 +1038,32 @@
             applyFilter();
             document.getElementById('dashboardArea').classList.remove('hidden');
             const emptyEl = document.getElementById('emptyUploadState'); if (emptyEl) emptyEl.style.display = 'none';
+        }
+
+        function applyGcQtyScale(shouldRefresh = true) {
+            const scalePref = document.getElementById('qtyScaleSelect')?.value || 'auto';
+            const samples = window._gcScaleSamples || [];
+            const scale = window.QtyScaleHelper
+                ? window.QtyScaleHelper.detectScaleFactor(samples, scalePref)
+                : 1;
+            for (const key in aggregatedData) {
+                const item = aggregatedData[key];
+                if (item.rawSystemQty === undefined) item.rawSystemQty = item.systemQty;
+                item.systemQty = window.QtyScaleHelper
+                    ? window.QtyScaleHelper.applyScale(item.rawSystemQty, scale)
+                    : item.rawSystemQty * scale;
+                if (item.finalQty !== null) {
+                    item.variance = item.finalQty - item.systemQty;
+                }
+            }
+            if (window.QtyScaleHelper) {
+                window.QtyScaleHelper.updateBadge(document.getElementById('qtyScaleActiveBadge'), scale, scalePref, Object.keys(aggregatedData).length > 0);
+            }
+            if (shouldRefresh) applyFilter();
+        }
+
+        function reapplyGcQtyScale() {
+            applyGcQtyScale(true);
         }
 
         function populateSiteDropdown() {
