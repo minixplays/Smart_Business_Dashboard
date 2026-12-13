@@ -233,8 +233,17 @@
         }
 
         .tool-highlight {
-            border-color: #f4c74a;
-            box-shadow: 0 0 0 4px rgba(244, 199, 74, 0.15);
+            border-color: #f4c74a !important;
+            box-shadow: 0 0 0 4px rgba(244, 199, 74, 0.22), 0 12px 28px -8px rgba(244, 199, 74, 0.28) !important;
+            transform: translateY(-2px);
+        }
+
+        .quick-access-card[data-app-id="quotation"].tool-highlight {
+            box-shadow: 0 0 0 3px #1a1a1a, 0 12px 28px -8px rgba(26, 26, 26, 0.22) !important;
+        }
+
+        body.dark-mode .quick-access-card[data-app-id="quotation"].tool-highlight {
+            box-shadow: 0 0 0 3px #ffffff, 0 12px 28px -8px rgba(255, 255, 255, 0.25) !important;
         }
 
         /* Dark Theme Styles - Premium Obsidian/Zinc Aesthetic */
@@ -1190,7 +1199,7 @@
         }
 
         .quick-access-card {
-            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease, filter 0.25s ease;
         }
 
         .quick-access-card:hover {
@@ -1918,8 +1927,14 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </div>
-                    <input type="text" id="topSearchBar" placeholder="Search anything..."
-                        class="w-full pl-10 pr-4 py-2 text-xs sm:text-sm font-medium bg-white rounded-full border border-neutral-200/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#f4c74a]/40 focus:border-[#f4c74a] transition text-[#1a1a1a] placeholder-neutral-400">
+                    <input type="text" id="topSearchBar" placeholder="Search anything..." autocomplete="off"
+                        class="w-full pl-10 pr-9 py-2 text-xs sm:text-sm font-medium bg-white rounded-full border border-neutral-200/80 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#f4c74a]/40 focus:border-[#f4c74a] transition text-[#1a1a1a] placeholder-neutral-400">
+                    <button type="button" id="topSearchClearBtn" onclick="clearTopSearch()" title="Clear search"
+                        class="hidden absolute inset-y-0 right-2.5 my-auto w-6 h-6 rounded-full flex items-center justify-center text-neutral-400 hover:text-[#1a1a1a] hover:bg-neutral-100 transition cursor-pointer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
                 </div>
             </div>
 
@@ -2102,8 +2117,11 @@
                 </div>
 
                 <!-- ===== QUICK ACCESS SECTION ===== -->
-                <div class="mt-8 mb-4">
-                    <h2 class="text-base font-extrabold text-[#1a1a1a] mb-3.5">Quick Access</h2>
+                <div id="quickAccessSection" class="mt-8 mb-4">
+                    <div class="flex items-center justify-between gap-3 mb-3.5">
+                        <h2 class="text-base font-extrabold text-[#1a1a1a]">Quick Access</h2>
+                        <span id="quickAccessSearchStatus" class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200"></span>
+                    </div>
                     <div id="quickAccessGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3.5 sm:gap-4" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
                         <!-- Rendered by renderDashboardApps() -->
                     </div>
@@ -3228,6 +3246,119 @@
                     }
                 });
             }
+
+            if (window.AppSettings && typeof window.AppSettings.applyToDOM === 'function') {
+                window.AppSettings.applyToDOM();
+            }
+            applyTopSearchFilter(undefined, false);
+        }
+
+        /** Highlight matching cards and dim non-matching ones; returns visible match count. */
+        function applyCardSearchHighlight(cards, query, getCardText) {
+            const q = String(query || '').toLowerCase().trim();
+            let matches = 0;
+            cards.forEach(card => {
+                if (card.getAttribute('data-app-disabled') === 'true') {
+                    card.classList.remove('tool-dimmed', 'tool-highlight');
+                    return;
+                }
+                if (!q) {
+                    card.classList.remove('tool-dimmed', 'tool-highlight');
+                    return;
+                }
+                const text = String(getCardText(card) || '').toLowerCase();
+                if (text.includes(q)) {
+                    card.classList.remove('tool-dimmed');
+                    card.classList.add('tool-highlight');
+                    matches++;
+                } else {
+                    card.classList.remove('tool-highlight');
+                    card.classList.add('tool-dimmed');
+                }
+            });
+            return matches;
+        }
+
+        function getQuickAccessCardSearchText(card) {
+            const titleEl = card.querySelector('h3');
+            const descEl = card.querySelector('p');
+            const appId = card.dataset ? (card.dataset.appId || '') : '';
+            const meta = APP_META[appId] || {};
+            return [
+                titleEl ? titleEl.textContent : '',
+                descEl ? descEl.textContent : '',
+                appId,
+                meta.label || '',
+                meta.desc || '',
+                meta.nav || ''
+            ].join(' ');
+        }
+
+        function getToolCardSearchText(tool) {
+            const titleEl = tool.querySelector('.tc-title');
+            const descEl = tool.querySelector('.tc-desc');
+            const appId = tool.dataset ? (tool.dataset.appId || '') : '';
+            return [
+                titleEl ? titleEl.textContent : '',
+                descEl ? descEl.textContent : '',
+                appId
+            ].join(' ');
+        }
+
+        function applyTopSearchFilter(rawQuery, shouldScroll = false) {
+            const topInput = document.getElementById('topSearchBar');
+            const query = rawQuery !== undefined ? String(rawQuery) : (topInput ? topInput.value : '');
+            const trimmed = query.trim();
+
+            const clearBtn = document.getElementById('topSearchClearBtn');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', trimmed.length === 0);
+            }
+
+            const quickCards = document.querySelectorAll('#quickAccessGrid .quick-access-card');
+            const matchCount = applyCardSearchHighlight(quickCards, trimmed, getQuickAccessCardSearchText);
+
+            const statusBadge = document.getElementById('quickAccessSearchStatus');
+            if (statusBadge) {
+                if (!trimmed) {
+                    statusBadge.classList.add('hidden');
+                    statusBadge.textContent = '';
+                } else if (matchCount === 0) {
+                    statusBadge.classList.remove('hidden', 'bg-amber-100', 'text-amber-800', 'border-amber-200');
+                    statusBadge.classList.add('bg-neutral-100', 'text-neutral-500', 'border-neutral-200');
+                    statusBadge.textContent = `No tools match "${trimmed}"`;
+                } else {
+                    statusBadge.classList.remove('hidden', 'bg-neutral-100', 'text-neutral-500', 'border-neutral-200');
+                    statusBadge.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-200');
+                    statusBadge.textContent = `${matchCount} tool${matchCount === 1 ? '' : 's'} highlighted`;
+                }
+            }
+
+            // Sync Tools grid highlight so topSearchBar works across both Dashboard and Tools views
+            const toolCards = document.querySelectorAll('#tools-grid .tc-card');
+            applyCardSearchHighlight(toolCards, trimmed, getToolCardSearchText);
+
+            if (shouldScroll && trimmed && matchCount > 0) {
+                const dashPanel = document.getElementById('dashboardPanel');
+                const quickSec = document.getElementById('quickAccessSection');
+                if (dashPanel && dashPanel.classList.contains('active') && quickSec) {
+                    const rect = quickSec.getBoundingClientRect();
+                    if (rect.top > window.innerHeight - 140 || rect.bottom < 0) {
+                        quickSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+            }
+
+            return matchCount;
+        }
+
+        function clearTopSearch() {
+            const topInput = document.getElementById('topSearchBar');
+            if (topInput) {
+                topInput.value = '';
+                topInput.focus();
+            }
+            applyTopSearchFilter('', false);
         }
 
         // ---- Tools panel pin state visual sync ----
@@ -4073,33 +4204,37 @@
                 }
             } catch (e) { console.warn(e); }
 
+            // Top Search Bar ("Search anything...") -> highlight Quick Access & Tools cards
+            try {
+                const topSearch = document.getElementById('topSearchBar');
+                if (topSearch) {
+                    topSearch.addEventListener('input', (e) => {
+                        applyTopSearchFilter(e.target.value, true);
+                    });
+                    topSearch.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape') {
+                            e.preventDefault();
+                            clearTopSearch();
+                        } else if (e.key === 'Enter') {
+                            const matches = applyTopSearchFilter(topSearch.value, true);
+                            if (matches > 0) {
+                                const firstMatch = document.querySelector('#quickAccessGrid .quick-access-card.tool-highlight');
+                                if (firstMatch && typeof firstMatch.scrollIntoView === 'function') {
+                                    firstMatch.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                                }
+                            }
+                        }
+                    });
+                }
+            } catch (e) { console.warn(e); }
+
             // Tools Panel Search Logic
             try {
                 const searchInput = document.getElementById('toolSearchInput');
                 if (searchInput) {
                     searchInput.addEventListener('input', (e) => {
-                        const query = e.target.value.toLowerCase().trim();
                         const tools = document.querySelectorAll('#tools-grid .tc-card');
-
-                        tools.forEach(tool => {
-                            const titleEl = tool.querySelector('.tc-title');
-                            const descEl = tool.querySelector('.tc-desc');
-                            const title = titleEl ? titleEl.textContent.toLowerCase() : '';
-                            const desc = descEl ? descEl.textContent.toLowerCase() : '';
-
-                            if (query === '') {
-                                // Reset state
-                                tool.classList.remove('tool-dimmed', 'tool-highlight');
-                            } else if (title.includes(query) || desc.includes(query)) {
-                                // Highlight match
-                                tool.classList.remove('tool-dimmed');
-                                tool.classList.add('tool-highlight');
-                            } else {
-                                // Dim non-match
-                                tool.classList.remove('tool-highlight');
-                                tool.classList.add('tool-dimmed');
-                            }
-                        });
+                        applyCardSearchHighlight(tools, e.target.value, getToolCardSearchText);
                     });
                 }
             } catch (e) { console.warn(e); }
