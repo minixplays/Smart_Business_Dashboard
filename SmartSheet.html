@@ -391,7 +391,7 @@
 
         <!-- Bottom Items -->
         <div class="flex flex-col gap-1.5 pt-3 border-t border-white/10">
-            <button class="sidebar-nav-item" onclick="if(typeof showToast==='function') showToast('Settings console', 'info')">
+            <button class="sidebar-nav-item" onclick="navigateTo('settings')">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -1181,7 +1181,7 @@
             }, 3000);
         }
 
-        function copyTextSafe(text) {
+        function copyTextSafe(text, toastMessage = 'Copied WhatsApp summary to clipboard!') {
             try {
                 const ta = document.createElement('textarea');
                 ta.value = text;
@@ -1193,7 +1193,7 @@
                 const ok = document.execCommand('copy');
                 document.body.removeChild(ta);
                 if (ok) {
-                    showToast('Copied WhatsApp summary to clipboard!');
+                    showToast(toastMessage);
                     return;
                 }
             } catch (e) {
@@ -1201,9 +1201,15 @@
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text)
-                    .then(() => showToast('Copied WhatsApp summary to clipboard!'))
+                    .then(() => showToast(toastMessage))
                     .catch(() => showToast('Unable to copy to clipboard', 'error'));
             }
+        }
+
+        function copyTailoringOrderNo(orderNo) {
+            const cleanNo = String(orderNo || '').trim();
+            if (!cleanNo || cleanNo === '-') return;
+            copyTextSafe(cleanNo, `Copied ${cleanNo} to clipboard!`);
         }
 
         /* =========================================================================
@@ -2040,6 +2046,7 @@
             tbody.innerHTML = filtered.map(r => {
                 const encKey = encodeURIComponent(r.rowKey);
                 const encGroupId = encodeURIComponent(r.groupId);
+                const encOrderNo = encodeURIComponent(r.tailoringOrderNo || '');
                 const hasBooking = r.bookingDate && r.bookingDate !== '-';
                 const statusStyle = getTraditionalStatusStyle(r.orderStatus);
 
@@ -2049,7 +2056,7 @@
                 return `
                     \x3Ctr class="hover:bg-amber-50/40 dark:hover:bg-neutral-800/50 transition-colors">
                         \x3Ctd class="py-2 px-2.5 whitespace-nowrap ${hasBooking ? 'trad-date-cell' : 'bg-white text-neutral-400'}">${escapeHTML(r.bookingDate)}\x3C/td>
-                        \x3Ctd class="py-2 px-2.5 whitespace-nowrap font-extrabold text-[#d92d20] cursor-pointer hover:underline" title="Click to inspect Customer 360°${r.fabricOrderNo ? ' · Fabric SO: ' + escapeHTML(r.fabricOrderNo) : ''}" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
+                        \x3Ctd class="py-2 px-2.5 whitespace-nowrap font-extrabold text-[#d92d20] cursor-copy select-none hover:opacity-80" title="Click to copy ${escapeHTML(r.tailoringOrderNo)}${r.fabricOrderNo ? ' · Fabric SO: ' + escapeHTML(r.fabricOrderNo) : ''}" onclick="copyTailoringOrderNo(decodeURIComponent('${encOrderNo}'))">
                             ${escapeHTML(r.tailoringOrderNo)}
                         \x3C/td>
                         \x3Ctd class="py-2 px-3.5 whitespace-nowrap font-extrabold text-[#111827] dark:text-white trad-freeze-divider cursor-pointer hover:underline" onclick="openCustomerDrawer(decodeURIComponent('${encGroupId}'))">
@@ -2959,26 +2966,32 @@
             const g = pivotGroups.find(item => item.id === activeDrawerGroupId);
             if (!g) return;
 
+            const customerName = g.customerName || '-';
+            const tailoringNos = g.tailoringSOs && g.tailoringSOs.size
+                ? Array.from(g.tailoringSOs).join(', ')
+                : '-';
+            const doNumbers = g.transferOrders && g.transferOrders.size
+                ? Array.from(g.transferOrders).join(', ')
+                : '-';
+
+            const garmentItems = (g.garments && g.garments.length)
+                ? g.garments.map(t => `${t.itemName}${t.qty !== undefined && t.qty !== null ? ` (Qty: ${formatQty(t.qty)})` : ''}`)
+                : [];
+
             const lines = [
-                `*Order Summary — ${g.customerName}*`,
-                g.phone ? `Phone: ${g.phone}` : '',
-                g.orderDateLabel ? `Order Date: ${g.orderDateLabel}` : '',
-                `Pairing: ${g.matchLabel}`,
-                g.fabricSOs.size ? `Fabric SO: ${Array.from(g.fabricSOs).join(', ')}` : '',
-                g.tailoringSOs.size ? `Tailoring SO: ${Array.from(g.tailoringSOs).join(', ')}` : '',
-                g.transferOrders.size ? `DO (tranfer_order): ${Array.from(g.transferOrders).join(', ')}` : '',
-                g.purchaseOrders.size ? `PO (purc_order): ${Array.from(g.purchaseOrders).join(', ')}` : '',
-                g.fabricFulfillMethods.size ? `Fabric Source: ${Array.from(g.fabricFulfillMethods).join(', ')}` : '',
-                g.hasPendingFabricDoc ? `Pending DO/PO: ${g.pendingFabricSOs.map(p => `${p.orderNo} (${p.methods.join('/')})`).join(', ')}` : '',
-                '',
-                g.fabrics.length ? `*Fabrics (Total Qty: ${formatQty(g.totalFabricQty)}):*` : '',
-                ...g.fabrics.map(f => `- ${f.itemName} | Qty: ${formatQty(f.qty)}${f.fulfillMethod ? ` [${f.fulfillMethod}]` : ''}`),
-                '',
-                g.garments.length ? `*Tailoring Garments (Total Qty: ${formatQty(g.totalGarmentQty)}):*` : '',
-                ...g.garments.map(t => `- ${t.itemName} | Qty: ${formatQty(t.qty)}${t.status ? ` (${t.status})` : ''}`),
-                '',
-                `Total Value: ${formatINR(g.totalValue)}`
-            ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''));
+                `Customer Name : ${customerName}`,
+                `Tailoring No: ${tailoringNos}`,
+                `DO Number : ${doNumbers}`
+            ];
+
+            if (garmentItems.length === 1) {
+                lines.push(`Item Stitching : ${garmentItems[0]}`);
+            } else if (garmentItems.length > 1) {
+                lines.push('Item Stitching :');
+                garmentItems.forEach(item => lines.push(`- ${item}`));
+            } else {
+                lines.push('Item Stitching : -');
+            }
 
             copyTextSafe(lines.join('\n'));
         }

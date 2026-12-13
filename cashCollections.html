@@ -372,10 +372,6 @@
                         class="px-5 py-2.5 rounded-xl bg-[#242424] text-[#f4c74a] text-xs font-extrabold hover:bg-black transition shadow-sm">
                         Browse CSV / .xlsx File
                     </button>
-                    <button onclick="loadSampleDataset()"
-                        class="px-5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-xs font-extrabold text-[#242424] dark:text-neutral-200 transition">
-                        Load Sample Ledger
-                    </button>
                 </div>
             </div>
 
@@ -569,24 +565,6 @@
         let filteredCollections = [];
         let activeBucket = 'ALL';
         let currentTab = 'bifurcation';
-
-        const SAMPLE_COLLECTIONS_CSV = [
-            'Series,Site Code,Descr,Cust Name,Sale Order,Order Amout,Tran Id,Tran Date,Instrument No,Instrument Date,Amount,Bank Code,Sales Pers,Bank Name,Rcp Mode,Confirmation Date,Confirmation Time',
-            'RCP,S0015,HUBLI,KAILAS ARABBI,SO27026516,8880,SR27026241,01/12/2026,,01/12/2026,8880,HDFC-MA   ,0003      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,01/12/2026,13:22:43',
-            'RCP,S0015,HUBLI,KAILAS ARABBI,SO27026517,5050,SR27026242,01/12/2026,,01/12/2026,5050,HDFC-MA   ,0003      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,01/12/2026,13:22:56',
-            'RCP,S0015,HUBLI,MR. AJAY,SO27026574,4989.98,SR27026284,01/12/2026,,01/12/2026,4990,HDFC-MA   ,0004      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,01/12/2026,18:01:17',
-            'RCP,S0015,HUBLI,MOHAN B DESAI,SO27026612,1150,SR27026322,02/12/2026,,02/12/2026,1150,HDFC-MA   ,0003      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,02/12/2026,11:37:33',
-            'RCP,S0015,HUBLI,MR. MRITHUNJAY,SO27026611,3500,SR27026325,02/12/2026,,02/12/2026,3500,CASH HUB  ,0004      ,CASH IN HAND HUBLI,ELECTRONIC,02/12/2026,11:55:01',
-            'RCP,S0015,HUBLI,Nageshwar Reddy,SO27026634,6000.001,SR27026341,02/12/2026,,02/12/2026,6000,HDFC-MA   ,0003      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,02/12/2026,13:18:10',
-            'RCP,S0015,HUBLI,Nageshwar Reddy,SO27026635,2400,SR27026342,02/12/2026,,02/12/2026,2400,HDFC-MA   ,0003      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,02/12/2026,13:18:37',
-            'RCP,S0015,HUBLI,YASHODHA,SO27026688,12000,SR27026389,02/12/2026,,02/12/2026,12000,CASH HUB  ,0003      ,CASH IN HAND HUBLI,ELECTRONIC,02/12/2026,18:01:33',
-            'RCP,S0015,HUBLI,Mr. Viraj,SO27026698,34998,SR27026404,02/12/2026,,02/12/2026,34998,HDFC-MA   ,0001      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,02/12/2026,18:37:40',
-            'RCP,S0015,HUBLI,Harshith Patil,SO27026704,10853,SR27026407,02/12/2026,,02/12/2026,10853,HDFC-MA   ,0003      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,02/12/2026,18:52:15',
-            'RCP,S0015,HUBLI,Harshith Patil,SO27026705,5800,SR27026409,02/12/2026,,02/12/2026,5800,HDFC-MA   ,0003      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,02/12/2026,18:53:45',
-            'RCP,S0015,HUBLI,MANJUNATH SAJJAN,SO27026965,3245,SR27026666,04/12/2026,,04/12/2026,3245,HDFC-MA   ,0004      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,04/12/2026,19:44:24',
-            'RCP,S0015,HUBLI,DR. PRAKASH NADAGOUDA,SO27026991,6641.81,SR27026684,04/12/2026,,04/12/2026,6642,HDFC-MA   ,0001      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,04/12/2026,20:53:15',
-            'RCP,S0015,HUBLI,DR. PRAKASH NADAGOUDA,SO27026992,3399,SR27026685,04/12/2026,,04/12/2026,3399,HDFC-MA   ,0001      ,HDFC-MA A/C - 00762530001619,ELECTRONIC,04/12/2026,20:53:26'
-        ].join('\n');
 
         function escapeHTML(str) {
             return String(str ?? '')
@@ -1369,10 +1347,6 @@
 
             XLSX.writeFile(wb, fileName);
             showToast(`Exported ${filteredCollections.length} rows to ${fileName}`);
-        }
-
-        function loadSampleDataset() {
-            loadCSVDataset(SAMPLE_COLLECTIONS_CSV, 'Sample_Collections.csv', true);
         }
 
         function clearCollectionsData() {
