@@ -413,6 +413,32 @@
             background: rgba(16, 185, 129, 0.14);
         }
 
+        .swap-sites-btn {
+            transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .swap-sites-btn svg {
+            transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .swap-sites-btn.is-swapped svg {
+            transform: rotate(180deg);
+        }
+
+        body.dark-mode .swap-sites-btn,
+        html.dark-mode .swap-sites-btn {
+            background: #141720 !important;
+            border-color: #272a35 !important;
+            color: #cbd5e1 !important;
+        }
+
+        body.dark-mode .swap-sites-btn:hover,
+        html.dark-mode .swap-sites-btn:hover {
+            border-color: #f4c74a !important;
+            color: #f4c74a !important;
+            background: rgba(244, 199, 74, 0.1) !important;
+        }
+
         body.dark-mode .eye-btn.is-done {
             background: rgba(16, 185, 129, 0.22);
         }
@@ -631,24 +657,38 @@
             <div id="filterArea" class="hidden mb-8">
                 <div
                     class="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-5 bg-white border border-neutral-200 rounded-2xl shadow-sm">
-                    <!-- Site To Name filter -->
-                    <div class="flex flex-col gap-1 w-full sm:w-auto">
-                        <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Site To
-                            (Destination)</label>
-                        <select id="siteToFilter" onchange="onSiteToChange()"
-                            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#292929] min-w-[220px]">
-                            <option value="">— Select Destination —</option>
-                        </select>
-                    </div>
+                    <!-- Site To / Swap / Site From Group -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-end gap-2 sm:gap-2.5 w-full sm:w-auto">
+                        <!-- Site To Name filter -->
+                        <div class="flex flex-col gap-1 w-full sm:w-auto">
+                            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Site To
+                                (Destination)</label>
+                            <select id="siteToFilter" onchange="onSiteToChange()"
+                                class="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#292929] min-w-[220px]">
+                                <option value="">— Select Destination —</option>
+                            </select>
+                        </div>
 
-                    <!-- Site From Name filter -->
-                    <div class="flex flex-col gap-1 w-full sm:w-auto">
-                        <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Site From
-                            (Source)</label>
-                        <select id="siteFromFilter" onchange="onSiteFromChange()"
-                            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#292929] min-w-[220px]" disabled>
-                            <option value="">— Select Source —</option>
-                        </select>
+                        <!-- To-and-Fro Swap Button -->
+                        <button type="button" id="swapSitesBtn" onclick="swapSiteFilters()"
+                            title="Swap Site To (Destination) and Site From (Source)"
+                            aria-label="Swap Site To and Site From"
+                            class="swap-sites-btn self-center sm:self-end h-10 w-10 rounded-xl bg-neutral-50 border border-neutral-200 hover:bg-[#f4c74a]/20 hover:border-[#f4c74a] text-neutral-600 hover:text-[#1a1a1a] flex items-center justify-center flex-shrink-0 cursor-pointer shadow-xs">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 8h16m0 0l-4-4m4 4l-4 4M20 16H4m0 0l4-4m-4 4l4 4" />
+                            </svg>
+                        </button>
+
+                        <!-- Site From Name filter -->
+                        <div class="flex flex-col gap-1 w-full sm:w-auto">
+                            <label class="text-[10px] font-bold text-neutral-400 uppercase tracking-widest">Site From
+                                (Source)</label>
+                            <select id="siteFromFilter" onchange="onSiteFromChange()"
+                                class="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#292929] min-w-[220px]">
+                                <option value="">— Select Source —</option>
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Search Box (Tran Id, Dist Order, Remarks) -->
@@ -1084,16 +1124,13 @@
             }
             computeUnconfirmedQtyScale();
 
-            // Populate Site To dropdown with unique city names
-            const siteToNames = [...new Set(rawData.map(r => (r[colSiteToName] || '').trim()).filter(Boolean))].sort();
-            const siteToSelect = document.getElementById('siteToFilter');
-            siteToSelect.innerHTML = '<option value="">— Select Destination —</option>';
-            siteToNames.forEach(name => {
-                const opt = document.createElement('option');
-                opt.value = name;
-                opt.textContent = name;
-                siteToSelect.appendChild(opt);
-            });
+            // Populate Site To and Site From dropdowns with unique city names
+            const siteToNames = getUniqueSiteValues(rawData, colSiteToName);
+            const siteFromNames = getUniqueSiteValues(rawData, colSiteFromName);
+            populateSiteSelect(document.getElementById('siteToFilter'), '— Select Destination —', siteToNames, '');
+            const siteFromEl = document.getElementById('siteFromFilter');
+            populateSiteSelect(siteFromEl, '— Select Source —', siteFromNames, '');
+            siteFromEl.disabled = false;
 
             // Update KPIs with pending (non-done) totals
             updateSummaryKPIs();
@@ -1106,8 +1143,6 @@
             // Reset table
             document.getElementById('tableArea').classList.add('hidden');
             document.getElementById('tableBody').innerHTML = '';
-            document.getElementById('siteFromFilter').innerHTML = '<option value="">— Select Source —</option>';
-            document.getElementById('siteFromFilter').disabled = true;
             currentFilteredData = [];
 
             showToast(`Loaded ${rawData.length} records from CSV.`, 'success');
@@ -1200,37 +1235,88 @@
             document.getElementById('tableArea').classList.remove('hidden');
         }
 
+        function getUniqueSiteValues(rows, colName) {
+            if (!colName || !Array.isArray(rows)) return [];
+            return [...new Set(rows.map(r => (r[colName] || '').trim()).filter(Boolean))].sort();
+        }
+
+        function populateSiteSelect(selectEl, defaultLabel, values, selectedValue = '') {
+            if (!selectEl) return;
+            selectEl.innerHTML = '';
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = defaultLabel;
+            selectEl.appendChild(defaultOpt);
+
+            const optionValues = [...values];
+            if (selectedValue && !optionValues.includes(selectedValue)) {
+                optionValues.unshift(selectedValue);
+            }
+
+            optionValues.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                selectEl.appendChild(opt);
+            });
+
+            selectEl.value = selectedValue || '';
+        }
+
         // --- Site To Change: populate Site From filtered ---
         function onSiteToChange() {
             const selectedTo = document.getElementById('siteToFilter').value;
             const siteFromSelect = document.getElementById('siteFromFilter');
-            siteFromSelect.innerHTML = '<option value="">— Select Source —</option>';
+            const prevFrom = siteFromSelect.value;
+            const { colSiteToName, colSiteFromName } = window._cols || {};
 
-            if (!selectedTo) {
-                siteFromSelect.disabled = true;
-                applyFilters();
-                return;
-            }
+            const sourcePool = selectedTo
+                ? rawData.filter(r => (r[colSiteToName] || '').trim() === selectedTo)
+                : rawData;
+            const siteFromNames = getUniqueSiteValues(sourcePool, colSiteFromName);
+            const nextFrom = prevFrom && siteFromNames.includes(prevFrom) ? prevFrom : '';
 
-            const { colSiteToName, colSiteFromName } = window._cols;
-
-            // Get unique Site From names for this destination
-            const filtered = rawData.filter(r => (r[colSiteToName] || '').trim() === selectedTo);
-            const siteFromNames = [...new Set(filtered.map(r => (r[colSiteFromName] || '').trim()).filter(Boolean))].sort();
-
-            siteFromNames.forEach(name => {
-                const opt = document.createElement('option');
-                opt.value = name;
-                opt.textContent = name;
-                siteFromSelect.appendChild(opt);
-            });
-
+            populateSiteSelect(siteFromSelect, '— Select Source —', siteFromNames, nextFrom);
             siteFromSelect.disabled = false;
             applyFilters();
         }
 
         // --- Site From Change: render table ---
         function onSiteFromChange() {
+            applyFilters();
+        }
+
+        // --- Swap Site To (Destination) and Site From (Source) ---
+        function swapSiteFilters() {
+            const siteToSelect = document.getElementById('siteToFilter');
+            const siteFromSelect = document.getElementById('siteFromFilter');
+            const swapBtn = document.getElementById('swapSitesBtn');
+            if (!siteToSelect || !siteFromSelect) return;
+
+            if (swapBtn) swapBtn.classList.toggle('is-swapped');
+
+            const prevTo = siteToSelect.value;
+            const prevFrom = siteFromSelect.value;
+
+            if (!prevTo && !prevFrom) {
+                showToast('Select a Destination or Source site first to swap.', 'info');
+                return;
+            }
+
+            const nextTo = prevFrom;
+            const nextFrom = prevTo;
+            const { colSiteToName, colSiteFromName } = window._cols || {};
+
+            const siteToNames = getUniqueSiteValues(rawData, colSiteToName);
+            populateSiteSelect(siteToSelect, '— Select Destination —', siteToNames, nextTo);
+
+            const sourcePool = nextTo
+                ? rawData.filter(r => (r[colSiteToName] || '').trim() === nextTo)
+                : rawData;
+            const siteFromNames = getUniqueSiteValues(sourcePool, colSiteFromName);
+            populateSiteSelect(siteFromSelect, '— Select Source —', siteFromNames, nextFrom);
+            siteFromSelect.disabled = false;
+
             applyFilters();
         }
 
