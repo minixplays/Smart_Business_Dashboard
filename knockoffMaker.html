@@ -773,6 +773,7 @@
                                         <th class="py-4 px-3">ITEM_TYPE</th>
                                         <th class="py-4 px-2 text-right">ORD_QTY</th>
                                         <th class="py-4 px-2 text-right">INV_QTY</th>
+                                        <th class="py-4 px-2 text-right">Balance_QTY</th>
                                         <th class="py-4 px-3 text-right">ITEM_TOTAL</th>
                                         <th class="py-4 px-3 text-right">INV_AMT</th>
                                         <th class="py-4 px-3 rounded-tr-2xl">REMARKS</th>
@@ -1053,6 +1054,7 @@
                 r.invoiceQty = r.hasExplicitInvQty
                     ? (window.QtyScaleHelper ? window.QtyScaleHelper.applyScale(r.rawInvoiceQty, scale) : r.rawInvoiceQty * scale)
                     : 0;
+                r.balanceQty = Number(r.orderQty || 0) - Number(r.invoiceQty || 0);
             });
             if (window.QtyScaleHelper) {
                 window.QtyScaleHelper.updateBadge(document.getElementById('qtyScaleActiveBadge'), scale, scalePref, rawData.length > 0);
@@ -1283,6 +1285,7 @@
                         <td class="py-3 px-3 text-xs text-neutral-500 truncate max-w-[150px]">${escapeHtml(row.itemType)}</td>
                         \x3Ctd class="py-3 px-2 text-xs font-bold text-neutral-600 text-right whitespace-nowrap">${Number(row.orderQty || 0).toFixed(2)}\x3C/td>
                         \x3Ctd class="py-3 px-2 text-xs font-bold text-neutral-600 text-right whitespace-nowrap">${Number(row.invoiceQty || 0).toFixed(2)}\x3C/td>
+                        \x3Ctd class="py-3 px-2 text-xs font-bold text-amber-700 text-right bg-amber-50/40 whitespace-nowrap">${Number(row.balanceQty || 0).toFixed(2)}\x3C/td>
                         <td class="py-3 px-3 text-xs font-bold text-indigo-600 text-right bg-indigo-50/50 whitespace-nowrap">${formatINR(row.itemTotal)}</td>
                         <td class="py-3 px-3 text-xs text-rose-500 font-bold text-right bg-rose-50/50 font-mono whitespace-nowrap">${escapeHtml(displayInvAmt)}</td>
                         <td class="py-2 px-2 no-strike">
@@ -1304,7 +1307,7 @@
             if (exportRows.length === 0) return alert("No pending rows to export!");
 
             const csvRows = [];
-            csvRows.push(['sale_order', 'customer_name', 'item_type', 'order_quantity', 'invoice_quantity', 'item_total', 'INV_AMT', 'REMARKS'].join(','));
+            csvRows.push(['sale_order', 'customer_name', 'item_type', 'order_quantity', 'invoice_quantity', 'balance_quantity', 'item_total', 'INV_AMT', 'REMARKS'].join(','));
 
             exportRows.forEach(row => {
                 const displayInvAmt = (row.invAmtRaw === null || row.invAmtRaw === undefined || String(row.invAmtRaw).trim() === '') ? '-' : row.invAmtRaw;
@@ -1315,6 +1318,7 @@
                     `"${row.itemType}"`,
                     Number(row.orderQty || 0).toFixed(2),
                     Number(row.invoiceQty || 0).toFixed(2),
+                    Number(row.balanceQty || 0).toFixed(2),
                     row.itemTotal,
                     `"${displayInvAmt}"`,
                     `"${safeRemark}"`
